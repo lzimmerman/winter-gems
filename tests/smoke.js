@@ -34,6 +34,26 @@ async function check(type, name, viewport) {
     assert.equal(await score(), 0); assert.equal((await saved()).best.relaxed, 4321); assert(!await page.locator('#end').isVisible());
     await load('b0'); assert(!await page.locator('#end').isVisible(), 'a special board does not end'); assert.equal(await score(), 4321);
     assert.notDeepEqual((await saved()).games.b0.g[0].map((x) => x[0]).concat((await saved()).games.b0.g[1].map((x) => x[0])), [0, 1, 2, 0, 1, 2, 0, 3, 4, 5, 3, 4, 5, 3]);
+    // special gem combos, frozen gems and Climb, each on a board that has no other moves
+    const setup = async (at, cells, more = {}) => { await page.evaluate(([at, cells, more]) => {
+      const S = JSON.parse(localStorage.getItem('winter-gems-1')), g = Array.from({ length: 8 }, (_, r) => Array.from({ length: 7 }, (_, c) => [c % 3 + 3 * (r % 2), 0, 0]));
+      for (const [r, c, v] of cells) g[r][c] = v;
+      S.at = S.mode = at; S.sky = { n: 0, p: 0 }; S.games[at] = { ...S.games.relaxed, score: 0, level: 1, lit: 0, stuck: 0, streak: 0, ...more, g };
+      localStorage.setItem('winter-gems-1', JSON.stringify(S)); }, [at, cells, more]); await page.reload(); await page.waitForTimeout(1200); };
+    const swap = async (a, b) => { await page.mouse.click(...at(...a)); await page.mouse.click(...at(...b)); };
+    const settled = async () => { let old = -1, now = await score(); while (now !== old) { await page.waitForTimeout(1500); old = now; now = await score(); } await page.waitForTimeout(1500); };
+    await setup('relaxed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]], [5, 1, [4, 0, 1]]]);
+    assert(!await page.locator('#end').isVisible(), 'two sparkles are a move'); await swap([3, 2], [3, 3]); await settled();
+    assert(await score() >= 720, 'two sparkles clear three rows and columns'); assert((await saved()).games.relaxed.g.flat().every((x) => !x[2]), 'a match thaws the gem beside it');
+    await setup('relaxed', [[3, 2, [-1, 0, 0]], [3, 3, [3, 1, 0]]]); await swap([3, 2], [3, 3]); await settled();
+    assert(await score() >= 1000, 'a snowflake and a sparkle clear most of the board');
+    await setup('relaxed', [[3, 2, [-1, 0, 0]], [3, 3, [3, 0, 1]], [0, 0, [0, 0, 1]]]); await swap([3, 2], [3, 3]); await page.waitForTimeout(800);
+    assert.equal(await score(), 0, 'a frozen gem cannot be swapped');
+    await setup('relaxed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 1]]]); assert(await page.locator('#end').isVisible(), 'a frozen gem is not a move');
+    await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 9, lit: 139 }); await swap([3, 2], [3, 3]); await settled();
+    const climb = (await saved()).games.climb; assert(climb.level >= 10, 'Climb goes up a level'); assert(climb.g.flat().some((x) => x[2]), 'Climb freezes gems');
+    await setup('climb', [[1, 1, [6, 0, 0]], [2, 4, [6, 1, 0]], [3, 2, [-1, 0, 0]], [4, 5, [6, 0, 1]], [6, 1, [1, 0, 1]], [6, 4, [1, 0, 1]], [5, 3, [3, 0, 1]], [5, 6, [2, 0, 1]], [7, 0, [3, 0, 1]], [0, 2, [2, 1, 1]]], { level: 12 });
+    await page.waitForTimeout(1000); await page.screenshot({ path: path.join(shots, name + '-climb.png') });
     assert.deepEqual(errors, []); console.log(name + ': passed');
   } finally { await b.close(); }
 }

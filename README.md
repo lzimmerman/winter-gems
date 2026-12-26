@@ -21,6 +21,7 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | Gem colors and shapes | `HUES`, `SHAPES` |
 | Ornaments, sweets, birds and other pieces | `sp(...)` entries, grouped in `SETS` |
 | Game modes | `MODES` |
+| Climb's difficulty: kinds of gem and frozen gems per level | `CLIMB` |
 | Special boards and their rules | `BOARDS` |
 | Star prices | `PRICES` |
 | How stars are earned | `EARN` |

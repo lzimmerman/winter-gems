@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Winter gems</title>
 <meta name="version" content="1.0.0">
-<meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, timed and ice-breaking modes.">
+<meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, timed, climbing and ice-breaking modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -124,9 +124,10 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <p>Swipe a gem, or tap two neighbors, to line up three or more of a kind. Light every bulb on the string to finish the level.</p>
 <p>The game ends when no swap can make a match, and your best score is saved for each mode. Special boards are reshuffled instead, so you can always finish them.</p>
 <h3>Special gems</h3>
-<div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#g0"/><use href="#ray"/></svg></div><p><b>Sparkle gem.</b> Match four, or make an L or T. When matched, it clears its whole row and column.</p></div>
-<div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#gs"/></svg></div><p><b>Snowflake.</b> Match five in a line. Swap it with any gem to clear every gem of that kind.</p></div>
+<div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#g0"/><use href="#ray"/></svg></div><p><b>Sparkle gem.</b> Match four, or make an L or T. When matched, it clears its whole row and column. Swap two sparkles to clear three rows and three columns.</p></div>
+<div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#gs"/></svg></div><p><b>Snowflake.</b> Match five in a line. Swap it with any gem to clear every gem of that kind. Swap it with a sparkle, and every gem of that kind becomes a sparkle first.</p></div>
 <div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#g3"/><use href="#frost"/></svg></div><p><b>Ice.</b> On some boards, gems sit under ice. Clear the gem to break it. Thick ice takes two.</p></div>
+<div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#g4"/><use href="#froz"/></svg></div><p><b>Frozen gem.</b> In Climb, some gems can't be swapped until you make a match beside them. A frozen gem can still be part of a match.</p></div>
 <h3>Earning stars</h3>
 <div class="row"><div class="pic"><svg viewBox="0 0 24 24"><use href="#star"/></svg></div><p id="earn"></p></div>
 <p>Tap the star count above the board to spend them on special boards. A board stays yours once you unlock it.</p>
@@ -151,14 +152,15 @@ const rnd=n=>Math.floor(Math.random()*n);
 
 /* ---------- Gem art: every gem is a polygon cut into facets lit from the top left ---------- */
 const ring=(n,r,o=0)=>Array.from({length:n},(_,i)=>{const a=o+i/n*Math.PI*2;return[50+r*Math.cos(a),50+r*Math.sin(a)]});
-const HUES=[[352,72,43],[41,82,46],[150,58,31],[200,70,46],[272,50,48],[212,32,80]];
+const HUES=[[352,72,43],[41,82,46],[150,58,31],[200,70,46],[272,50,48],[212,32,80],[326,72,66]];
 const SHAPES=[
   ring(12,43,Math.PI/12),                                                      // red bauble
   ring(10,47,-Math.PI/2).map(([x,y],i)=>i%2?[50+(x-50)*.6,53+(y-50)*.6]:[x,y+3]), // gold star
   [[50,4],[76,40],[67,42],[91,82],[60,82],[60,95],[40,95],[40,82],[9,82],[33,42],[24,40]], // green tree
   ring(6,45,-Math.PI/2),                                                       // ice hexagon
   [[50,4],[88,50],[50,96],[12,50]],                                            // violet diamond
-  [[26,8],[74,8],[90,28],[50,97],[10,28]]                                      // white icicle
+  [[26,8],[74,8],[90,28],[50,97],[10,28]],                                     // white icicle
+  [[50,24],[64,10],[82,10],[95,26],[93,48],[50,94],[7,48],[5,26],[18,10],[36,10]] // pink heart, only in Climb
 ];
 const hsl=(h,s,l)=>`hsl(${h} ${s}% ${Math.max(8,Math.min(98,l))}%)`;
 const pt=a=>a.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ');
@@ -170,7 +172,7 @@ $('defs').innerHTML=SHAPES.map((P,k)=>{
     return `<polygon points="${pt([p,b,q[j],q[i]])}" fill="${c}" stroke="${hsl(h,s,l-16)}" stroke-width="1.2"/>`}).join('');
   return `<symbol id="g${k}" viewBox="0 0 100 100" overflow="visible"><polygon points="${pt(P)}" transform="translate(0 4)" fill="#0a1a3b" stroke="#0a1a3b" stroke-width="7" stroke-linejoin="round" opacity=".5"/><polygon points="${pt(P)}" fill="${hsl(h,s,l-24)}" stroke="${hsl(h,s,l-(k==5?48:29))}" stroke-width="7" stroke-linejoin="round"/>${f}<polygon points="${pt(q)}" fill="${hsl(h,s,l+(k==5?6:7))}" stroke="${hsl(h,s,l-16)}" stroke-width="1.2"/>${k==3?flake(20,3.5,'#fff'):''}<ellipse cx="${k==4||k==1||k==2?44:36}" cy="${k==5?20:k==1?38:k==2?36:29}" rx="7" ry="4" transform="rotate(-35 40 30)" fill="#fff" opacity=".65"/></symbol>`}).join('')
  +`<symbol id="ray" viewBox="0 0 100 100" overflow="visible"><path d="M50-4L56 44L104 50L56 56L50 104L44 56L-4 50L44 44Z" fill="#fff" stroke="#17356b" stroke-width="2" stroke-opacity=".35"/></symbol>`
- +`<symbol id="gs" viewBox="0 0 100 100" overflow="visible"><circle cx="50" cy="53" r="46" fill="#0a1a3b" opacity=".5"/>${HUES.map(([h,s,l],i)=>`<path d="M50 50L${ring(6,46,-Math.PI/2)[i]}A46 46 0 0 1 ${ring(6,46,-Math.PI/2)[(i+1)%6]}Z" fill="${hsl(h,s,l)}"/>`).join('')}<circle cx="50" cy="50" r="36" fill="#17356b"/>${flake(29,6,'#fff')}</symbol>`;
+ +`<symbol id="gs" viewBox="0 0 100 100" overflow="visible"><circle cx="50" cy="53" r="46" fill="#0a1a3b" opacity=".5"/>${HUES.slice(0,6).map(([h,s,l],i)=>`<path d="M50 50L${ring(6,46,-Math.PI/2)[i]}A46 46 0 0 1 ${ring(6,46,-Math.PI/2)[(i+1)%6]}Z" fill="${hsl(h,s,l)}"/>`).join('')}<circle cx="50" cy="50" r="36" fill="#17356b"/>${flake(29,6,'#fff')}</symbol>`;
 $('tiles').innerHTML=Array.from({length:56},(_,i)=>`<rect x="${i%7+.03}" y="${Math.floor(i/7)+.03}" width=".94" height=".94" rx=".18" fill="${(i%7+Math.floor(i/7))%2?'#1c3d75':'#21457f'}"/>`).join('');
 
 /* ---------- Pieces for the special boards: base shapes, a shaded rim, then details clipped inside ---------- */
@@ -214,16 +216,19 @@ $('defs').innerHTML+=[
  sp('k4','M8 58Q2 28 34 14Q70 2 88 34Q102 66 68 84Q26 98 8 58Z',VIO,L_('M50 50Q58 44 60 54Q58 68 42 64Q26 56 34 38Q48 20 70 32Q88 48 74 70','#f0def9',6)+dots([[50,50]],'#fff',7)+dots([[20,60],[84,44],[52,82],[34,22]],'#fff',2.6),24,36),
  sp('k5',starry(16,48,.45),WHT,F_(starry(8,34,.4),'#f3d27a'),44,40)
 ].join('')+`<symbol id="star" viewBox="0 0 24 24"><polygon points="${ring(10,11,-Math.PI/2).map(([x,y],i)=>i%2?[12+(x-50)*.52,12.5+(y-50)*.52]:[x-38,y-37.5]).map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}" fill="#e2a321" stroke="#6b4508" stroke-width="1.6" stroke-linejoin="round"/></symbol>`
-+`<symbol id="frost" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="18" fill="#d9f0ff" fill-opacity=".14" stroke="#d3ecfb" stroke-width="6"/><path d="M8 26L26 8M92 72L72 92" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></symbol><symbol id="frost2" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="18" fill="#bfe3fa" fill-opacity=".3" stroke="#fff" stroke-width="13"/><path d="M10 34L34 10M10 48L48 10M90 64L64 90M90 50L50 90" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></symbol>`;
-const six=k=>[0,1,2,3,4,5].map(i=>k+i), SETS={gems:six('g'),ornaments:six('o'),sweets:six('w'),snowday:six('m'),birds:six('b'),sky:six('k'),mix:['o0','w1','g2','b3','k4','m5']};
++`<symbol id="frost" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="18" fill="#d9f0ff" fill-opacity=".14" stroke="#d3ecfb" stroke-width="6"/><path d="M8 26L26 8M92 72L72 92" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></symbol><symbol id="froz" viewBox="0 0 100 100" overflow="visible"><rect x="0" y="4" width="100" height="94" rx="16" fill="#a9dcf7" fill-opacity=".16" stroke="#e9f7ff" stroke-width="6"/><path d="M94 58L80 70L84 82L70 94M80 70L68 72M6 62L18 74L14 86" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4 16Q-2-4 18 0Q34-10 50-2Q68-10 82 0Q102-4 104 16Q100 30 90 20Q82 14 76 26Q68 36 60 22Q50 12 42 24Q34 32 26 20Q18 14 12 24Q0 30-4 16Z" fill="#fff" stroke="#8fbfe0" stroke-width="2"/></symbol><symbol id="frost2" viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="18" fill="#bfe3fa" fill-opacity=".3" stroke="#fff" stroke-width="13"/><path d="M10 34L34 10M10 48L48 10M90 64L64 90M90 50L50 90" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></symbol>`;
+const six=k=>[0,1,2,3,4,5].map(i=>k+i), SETS={gems:[...six('g'),'g6'],ornaments:six('o'),sweets:six('w'),snowday:six('m'),birds:six('b'),sky:six('k'),mix:['o0','w1','g2','b3','k4','m5']};
 
 /* ---------- Modes and special boards ---------- */
 const MODES={
   relaxed:{name:'Relaxed',say:'No move limit and no clock. The game ends only when there are no moves left.'},
   moves:{name:'Limited moves',say:'Light every bulb within 20 moves a level.',moves:20},
   timed:{name:'Timed',say:'Light every bulb before the clock runs out.',time:90},
+  climb:{name:'Climb',say:'Each level is harder: more kinds of gem appear, then frozen ones. The game ends when there are no moves left.',climb:1},
   ice:{name:'Break the ice',say:'Clear the gems under the ice. No limits.',ice:1}
 };
+// Climb: how many kinds of gem a level has, and how many frozen gems it starts with
+const CLIMB={kinds:l=>l<4?5:l<10?6:7,frozen:l=>l<6?0:Math.min(8,2+Math.floor((l-6)/2))};
 // set: pieces · kinds: how many different ones · tint: board colors · then one goal (clear, collect, make, ice) and any twist (gift, big, up)
 const BOARDS=[
   {name:'Ornament box',set:'ornaments',tint:['#4a2036','','#33152a'],say:'Clear 200 ornaments. Every 5 moves, one of them turns into a sparkle.',clear:200,gift:5},
@@ -240,8 +245,8 @@ const BOARDS=[
 
 /* ---------- State ---------- */
 let S={at:'relaxed',mode:'relaxed',sound:true,stars:0,owned:[],won:[],best:{},games:{},sky:{n:0,p:0}};   // S.at is a mode name or a special board's id
-let G=[], P={}, rule=MODES.relaxed, sel=null, cur=null, busy=false, sound=true, turn={};   // G[r][c]={t:0-5 or -1 for the snowflake, s:sparkle?, el}; P is the game being played
-const special=()=>S.at[0]==='b', kinds=()=>rule.kinds||6, art=()=>SETS[rule.set||'gems'];
+let G=[], P={}, rule=MODES.relaxed, sel=null, cur=null, busy=false, sound=true, turn={};   // G[r][c]={t:0-6 or -1 for the snowflake, s:sparkle?, z:frozen?, el}; P is the game being played
+const special=()=>S.at[0]==='b', kinds=()=>rule.climb?CLIMB.kinds(P.level):rule.kinds||6, art=()=>SETS[rule.set||'gems'];
 const lights=()=>rule.clear||Math.min(140,50+P.level*10);
 // how far along the current goal is: [done, total]
 const goal=()=>rule.ice?[P.iceN-P.ice.reduce((a,b)=>a+b,0),P.iceN]:rule.make?[P.made,rule.make]:rule.collect?Object.entries(rule.collect).reduce(([d,n],[t,k])=>[d+Math.min(k,P.got[t]),n+k],[0,0]):[P.lit,lights()];
@@ -249,12 +254,12 @@ const met=()=>{const [d,n]=goal();return d>=n};
 const lost=()=>!special()&&!met()&&(P.stuck||(rule.moves&&P.moves<=0)||(rule.time&&P.time<=0));
 const inside=(r,c)=>r>=0&&r<H&&c>=0&&c<W;
 const at=(r,c)=>G[r]&&G[r][c];
-const pack=()=>{if(G.length)P.g=G.map(R=>R.map(x=>[x.t,x.s?1:0]));S.games[S.at]=P;S.sound=sound;return S};
+const pack=()=>{if(G.length)P.g=G.map(R=>R.map(x=>[x.t,x.s?1:0,x.z?1:0]));S.games[S.at]=P;S.sound=sound;return S};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch{}};
 const pic=t=>'#'+(t<0?'gs':art()[t]);
-const face=x=>x.el.innerHTML=`<svg viewBox="0 0 100 100"><use href="${pic(x.t)}"/>${x.s?'<use class="ray" href="#ray"/>':''}</svg>`;
+const face=x=>x.el.innerHTML=`<svg viewBox="0 0 100 100"><use href="${pic(x.t)}"/>${x.s?'<use class="ray" href="#ray"/>':''}${x.z?'<use href="#froz"/>':''}</svg>`;
 const place=(x,r,c)=>x.el.style.transform=`translate(${c*100}%,${r*100}%)`;
-const make=(t,s,r,c)=>{const x={t,s:!!s,el:document.createElement('div')};x.el.className='gem';face(x);place(x,r,c);$('gems').append(x.el);return x};
+const make=(t,s,r,c,z)=>{const x={t,s:!!s,z:!!z,el:document.createElement('div')};x.el.className='gem';face(x);place(x,r,c);$('gems').append(x.el);return x};
 
 /* ---------- Matching ---------- */
 const runs=()=>{const out=[];
@@ -263,7 +268,7 @@ const runs=()=>{const out=[];
   scan(H,W,(a,b)=>[a,b]);scan(W,H,(a,b)=>[b,a]);return out};
 const flip=(a,b)=>{const t=G[a[0]][a[1]];G[a[0]][a[1]]=G[b[0]][b[1]];G[b[0]][b[1]]=t};
 const move=()=>{const all=[];for(let r=0;r<H;r++)for(let c=0;c<W;c++)for(const [y,x] of[[r,c+1],[r+1,c]])if(inside(y,x)){
-  const a=[r,c],b=[y,x];if(at(r,c).t<0||at(y,x).t<0){all.push([a,b]);continue}
+  const a=[r,c],b=[y,x],p=at(r,c),q=at(y,x);if(p.z||q.z)continue;if(p.t<0||q.t<0||(p.s&&q.s)){all.push([a,b]);continue}
   flip(a,b);if(runs().length)all.push([a,b]);flip(a,b)}
   return all.length?all[rnd(all.length)]:null};
 const deal=()=>{$('gems').innerHTML='';do{G=Array.from({length:H},()=>Array(W).fill(null));
@@ -287,6 +292,7 @@ async function clear(set,gifts,chain){
   hud();frost();chime(chain,set.size);
   for(const i of set){const r=Math.floor(i/W),c=i%W,x=at(r,c);burst(r,c,x.t);if(!gifts.has(i))x.el.classList.add('pop')}
   for(const [i,g] of gifts){const x=at(Math.floor(i/W),i%W);x.used=0;if(g==='star'){x.t=-1;x.s=false}else x.s=true;face(x)}
+  for(const i of set)for(const [y,z] of[[-1,0],[1,0],[0,-1],[0,1],[0,0]]){const x=at(Math.floor(i/W)+y,i%W+z);if(x?.z&&(y||z||gifts.has(i))){x.z=false;face(x)}}   // a match thaws the frozen gems beside it
   await wait(250);
   // pieces fall down, or float up on some boards
   const up=!!rule.up,row=k=>up?k:H-1-k;
@@ -319,22 +325,26 @@ async function after(){
   if(won){S.stars+=won;purse(1);say(won>1?`Great move! +${won} stars`:'Great move! +1 star');[262,330,392].forEach((f,i)=>tone(f,3,.08,i*.22));await wait(950)}
   if(rule.gift&&P.turns%rule.gift===0&&!met()){const f=G.flat().filter(x=>x.t>=0&&!x.s);if(f.length){const x=f[rnd(f.length)];x.s=true;face(x);tone(294,2,.06)}}
   if(special()){if(met()){P.done=1;if(!S.won.includes(S.at))S.won.push(S.at);hud();fanfare();gust=1;save();await wait(900);await shine(2);card();return}}
-  else while(met()){const extra=rule.ice?0:P.lit-lights();P.level++;hud(true);say('Level '+P.level+'!');fanfare();drawScene();gust=1;await wait(1100);newLevel(extra);await shine(1)}
+  else while(met()){const extra=rule.ice?0:P.lit-lights();P.level++;hud(true);say('Level '+P.level+'!');fanfare();drawScene();gust=1;await wait(1100);newLevel(extra);
+    if(rule.climb){const l=P.level,t=CLIMB.kinds(l)>CLIMB.kinds(l-1)?'A new gem appears!':CLIMB.frozen(l)&&!CLIMB.frozen(l-1)?'Some gems froze!':'';if(t){say(t);await wait(1000)}}
+    await shine(1)}
   if(lost()){card();return}
   if(!move()){if(special())await shuffle();else{P.stuck=1;save();await wait(500);card()}}   // no moves left: a regular game is over, a special board is reshuffled
 }
 function newLevel(extra=0){P.lit=extra;P.moves=rule.moves;P.time=rule.time;P.from=P.score;P.ice=Array(W*H).fill(0);
   if(Array.isArray(rule.ice))for(const [r1,r2,c1,c2,n] of rule.ice)for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)P.ice[id(r,c)]=n;
   else if(rule.ice)for(let k=Math.min(40,9+P.level*3);k>0;){const i=rnd(W*H);if(!P.ice[i]){P.ice[i]=P.level>4&&k%3===0?2:1;k--}}
+  if(rule.climb){const f=G.flat().filter(x=>!x.z&&x.t>=0&&!x.s);let n=CLIMB.frozen(P.level)-G.flat().filter(x=>x.z).length;
+    while(n>0&&f.length){const x=f.splice(rnd(f.length),1)[0];x.z=true;if(move()){face(x);n--}else x.z=false}}   // never freeze the last move
   P.iceN=P.ice.reduce((a,b)=>a+b,0);hud();frost()}
 const frost=()=>$('ice').innerHTML=P.ice.map((n,i)=>n?`<use href="#frost${n>1?2:''}" x="${i%W}" y="${Math.floor(i/W)}" width="1" height="1"/>`:'').join('');
-const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0],made:0,streak:0,turns:0,from:0});
+const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0,0],made:0,streak:0,turns:0,from:0});
 function begin(){P=blank();sel=cur=null;deal();newLevel();drawScene();save()}
-const fits=g=>g?.length===H&&g.every(R=>R.length===W&&R.every(([t])=>t>=-1&&t<6));
+const fits=g=>g?.length===H&&g.every(R=>R.length===W&&R.every(([t])=>t>=-1&&t<7));
 function show(at){S.at=at;rule=special()?BOARDS.find(b=>b.id===at):MODES[at];sel=cur=null;
   const [a,,w]=rule.tint||['#1c3d75','','#112a55'];board.style.background=w;
   $('tiles').innerHTML=Array.from({length:56},(_,i)=>`<rect x="${i%7+.03}" y="${Math.floor(i/7)+.03}" width=".94" height=".94" rx=".18" fill="${a}"/>${(i%7+Math.floor(i/7))%2?'':`<rect x="${i%7+.03}" y="${Math.floor(i/7)+.03}" width=".94" height=".94" rx=".18" fill="#6fa0ff" opacity=".1"/>`}`).join('');
-  const old=S.games[at];if(old&&!old.done&&fits(old.g)){P={...blank(),...old};if(!P.ice.length)P.ice=Array(W*H).fill(0);$('gems').innerHTML='';G=P.g.map((R,r)=>R.map(([t,s],c)=>make(t,s,r,c)));hud();frost();drawScene()}else begin();idle()}
+  const old=S.games[at];if(old&&!old.done&&fits(old.g)){P={...blank(),...old};while(P.got.length<7)P.got.push(0);if(!P.ice.length)P.ice=Array(W*H).fill(0);$('gems').innerHTML='';G=P.g.map((R,r)=>R.map(([t,s,z],c)=>make(t,s,r,c,z)));hud();frost();drawScene()}else begin();idle()}
 const free=async()=>{while(busy)await new Promise(r=>setTimeout(r,60))};
 async function visit(at){await free();save();ticking=false;show(at);save();if(lost())card();else say(rule.name)}
 const record=()=>{const b=S.best[S.at]||0;if(!special())S.best[S.at]=Math.max(b,P.score);return b};   // saves the high score and returns the one before it
@@ -348,13 +358,19 @@ function card(){const w=special(),n=P.score.toLocaleString('en-US');$('enda').hi
   if(!$('end').open)$('end').showModal();save()}
 let ticking=false;setInterval(()=>{if(!rule.time||!ticking||document.hidden||document.querySelector('dialog[open]')||P.time<=0||P.stuck||met())return;P.time=Math.max(0,P.time-.25);status();if(P.time<=0&&!busy)card()},250);
 async function swap(a,b){
-  if(busy||!inside(...b))return;if(P.done||lost())return card();busy=true;pickAt(null);idle();turn={n:0,chain:0,gifts:0,flakes:0};
+  if(busy||!inside(...b))return;if(P.done||lost())return card();
+  const ice=[at(...a),at(...b)].filter(x=>x.z);if(ice.length){pickAt(null);idle();tone(131,.6,.04);ice.forEach(wiggle);return}
+  busy=true;pickAt(null);idle();turn={n:0,chain:0,gifts:0,flakes:0};
   const spend=()=>{P.turns++;if(rule.moves)P.moves--;ticking=true;hud()};
   try{
     const x=at(...a),y=at(...b);flip(a,b);place(x,...b);place(y,...a);tone(196,.5,.03);await wait(210);
     if(x.t<0||y.t<0){spend();let set;if(x.t<0&&y.t<0){set=new Set(Array.from({length:W*H},(_,i)=>i));say('Winter magic!')}
-      else{const s=x.t<0?x:y,o=x.t<0?y:x;set=spread(new Set([id(...(x.t<0?b:a))]),o.t)}
+      else{const o=x.t<0?y:x;if(o.s){say('Sparkle storm!');for(const g of G.flat())if(g.t===o.t&&!g.s){g.s=true;face(g)}await wait(450)}   // a snowflake and a sparkle: the whole color turns into sparkles
+        set=spread(new Set([id(...(x.t<0?b:a))]),o.t)}
       await clear(set,new Map(),2);await settle([],2);await after()}
+    else if(x.s&&y.s){spend();say('Double sparkle!');const [r,c]=b,set=new Set();   // two sparkles: three rows and three columns
+      for(let d=-1;d<2;d++){for(let k=0;k<W;k++)if(inside(r+d,k))set.add(id(r+d,k));for(let k=0;k<H;k++)if(inside(k,c+d))set.add(id(k,c+d));if(inside(r+d,c+d))beams.push([r+d,c+d,1])}
+      await clear(spread(set),new Map(),2);await settle([],2);await after()}
     else if(runs().length){spend();await settle([id(...b),id(...a)]);await after()}
     else{flip(a,b);place(x,...a);place(y,...b);tone(131,.6,.04);await wait(210)}
   }finally{busy=false;save();idle()}
@@ -376,7 +392,8 @@ board.addEventListener('keydown',e=>{const d={ArrowUp:[-1,0],ArrowDown:[1,0],Arr
   if(!d&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();wake();if(busy)return;cur=cur||[3,3];
   if(d){const n=[cur[0]+d[0],cur[1]+d[1]];if(!inside(...n))return;if(sel){const s=sel;cur=n;swap(s,n).then(()=>{uncur();at(...cur).el.classList.add('cur')});return}cur=n}
   else pickAt(sel?null:cur);uncur();at(...cur).el.classList.add('cur')});
-const hint=()=>{if(busy)return;const m=move();if(m)for(const p of m){const el=at(...p).el;el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint');setTimeout(()=>el.classList.remove('hint'),1900)}};
+const wiggle=({el})=>{el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint');setTimeout(()=>el.classList.remove('hint'),1900)};
+const hint=()=>{if(busy)return;const m=move();if(m)for(const p of m)wiggle(at(...p))};
 let idleT;const idle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(!document.querySelector('dialog[open]'))hint();idle()},12000)};
 $('hint').onclick=()=>{wake();hint();idle()};
 const star='<svg class="st" aria-hidden="true"><use href="#star"/></svg>';
@@ -443,7 +460,7 @@ function chart(){const f=proj(5.75,11),q=v=>{const [x,y]=f(v);return[172+x*262,2
     return`<g ${on?`role="button" tabindex="0" data-c="${i}" aria-label="${c.n}, show again"`:''}>${on&&!hex?`<rect x="${Math.min(...X)-6}" y="${Math.min(...Y)-6}" width="${Math.max(...X)-Math.min(...X)+12}" height="${Math.max(...Y)-Math.min(...Y)+12}" fill="#fff" opacity="0"/>`:''}${c.l.map(([a,b],k)=>on||k<part?seg(p[a],p[b],hex?'style="stroke:#ffe9a8;stroke-dasharray:.012 .022;stroke-width:1.6"':on?'':'style="opacity:.6"'):'').join('')}${Object.entries(c.s).map(([k,[,,m,tint='#fff']])=>`<circle cx="${p[k][0].toFixed(1)}" cy="${p[k][1].toFixed(1)}" r="${(size_(m)*(on?.62:.42)).toFixed(1)}" fill="${tint}" opacity="${on?1:.5}"/>`).join('')}${on&&t?`<text x="${t[0]}" y="${t[1]}">${c.n}</text>`:''}</g>`}).reverse().join('')}
 
 /* ---------- Score and light string ---------- */
-const BC=['#ff5a62','#ffd23f','#4fdc8b','#5cc8ff','#c18bff','#ffffff'];
+const BC=['#ff5a62','#ffd23f','#4fdc8b','#5cc8ff','#c18bff','#ffffff','#ff8fd0'];
 function status(){const [d,n]=goal(),L=$('level');
   if(rule.collect)L.innerHTML=Object.entries(rule.collect).map(([t,k])=>`<span><svg viewBox="0 0 100 100"><use href="${pic(t)}"/></svg>${Math.max(0,k-P.got[t])}</span>`).join('');
   else L.textContent=special()?`${rule.name}: ${Math.min(d,n)} of ${n}`:'Level '+P.level+(rule.moves?` \u00b7 ${P.moves} ${P.moves===1?'move':'moves'} left`:rule.time?` \u00b7 ${Math.floor(Math.ceil(P.time)/60)}:${String(Math.ceil(P.time)%60).padStart(2,'0')}`:rule.ice?` \u00b7 ${n-d} ice left`:'')}
@@ -474,7 +491,7 @@ const fanfare=()=>[330,294,262,196,262,196,131].forEach((f,i)=>tone(f,3.4,.11,i*
 
 /* ---------- Sparkles over the board ---------- */
 const fx=$('fx'),fc=fx.getContext('2d');let bits=[],beams=[];
-const burst=(r,c,t)=>{if(calm)return;for(let i=0;i<5&&bits.length<260;i++){const a=Math.random()*6.28,v=1+Math.random()*2.6;bits.push({x:c+.5,y:r+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:i%2?'#fff':t<0?'#fff':BC[[0,1,2,3,4,5][t]],s:.05+Math.random()*.07})}};
+const burst=(r,c,t)=>{if(calm)return;for(let i=0;i<5&&bits.length<260;i++){const a=Math.random()*6.28,v=1+Math.random()*2.6;bits.push({x:c+.5,y:r+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:i%2?'#fff':t<0?'#fff':BC[t],s:.05+Math.random()*.07})}};
 
 /* ---------- Scenery ---------- */
 const scene=$('scene');
