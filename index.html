@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Winter gems</title>
-<meta name="version" content="1.1.0">
+<meta name="version" content="1.2.0">
 <meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, timed, climbing and ice-breaking modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
@@ -27,7 +27,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 main{--w:min(100cqw - 48px,(100cqh - 292px)*.875,540px);position:relative;width:calc(var(--w) + 24px);margin:auto;padding-top:max(10px,(100cqh - var(--w)*1.143 - 282px)*.3)}
 header{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:0 4px 4px}
 h1{margin:0;font-size:clamp(28px,8cqw,42px);line-height:1;font-weight:700;text-shadow:0 3px 0 #0a1c44}
-#score{font-size:26px;line-height:1;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #0a1c44}
+#scoreb{position:relative;border:0;background:none;padding:0;text-shadow:inherit}#scoreb::after{content:"";position:absolute;inset:-10px -8px}
+#score{display:block;font-size:26px;line-height:1;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #0a1c44}
 #bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:0 4px;margin-bottom:20px}
 #level{display:flex;align-items:center;gap:4px 10px;white-space:nowrap;text-shadow:0 1px 2px #0a1c44;font-variant-numeric:tabular-nums}
 #level{min-width:0;overflow:visible}#level span{display:flex;align-items:center;gap:3px}#level svg{width:26px;height:26px;overflow:visible}
@@ -39,7 +40,7 @@ h1{margin:0;font-size:clamp(28px,8cqw,42px);line-height:1;font-weight:700;text-s
 .st{width:22px;height:22px;flex:none}
 </style>
 <div id="wrap"><main>
-<header><h1>Winter gems</h1><div id="score" aria-live="polite">0</div></header>
+<header><h1>Winter gems</h1><button id="scoreb" aria-label="High scores"><span id="score" aria-live="polite">0</span></button></header>
 <div id="bar"><div id="level">Level 1</div><button id="skyb" aria-label="Winter sky"></button><button id="stars" aria-label="Special boards"><svg class="st"><use href="#star"/></svg><span id="purse">0</span></button></div>
 
 <style>
@@ -85,6 +86,8 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 .pick input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid #5d7fb3;border-radius:50%;background:#fff}
 .pick input:checked{border:8px solid #a02032}
 .pick b,.bd b{display:block;font-weight:600}
+.hs{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:2px solid #d3e4f6}.hs small{display:block;font-size:14px}.hs>b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.vol{display:block;font-weight:600}.vol input{display:block;width:100%;height:36px;margin:0;accent-color:#a02032;color-scheme:light;cursor:pointer}
 .sw{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:600;cursor:pointer}
 .sw input{appearance:none;width:56px;height:32px;margin:0;border-radius:16px;background:#8ba3c7;position:relative;cursor:pointer}
 .sw input::before{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -122,7 +125,7 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <dialog id="end" class="say"><h2 id="endh"></h2><p id="endp"></p><div class="go"><button id="endb"></button><button id="enda" class="main"></button></div></dialog>
 <dialog id="helpd" aria-label="Help"><h2>How to play</h2>
 <p>Swipe a gem, or tap two neighbors, to line up three or more of a kind. Light every bulb on the string to finish the level.</p>
-<p>The game ends when no swap can make a match, and your best score is saved for each mode. Special boards are reshuffled instead, so you can always finish them.</p>
+<p>The game ends when no swap can make a match, and your best score is saved for each mode. Tap your score to see them all. Special boards are reshuffled instead, so you can always finish them.</p>
 <h3>Special gems</h3>
 <div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#g0"/><use href="#ray"/></svg></div><p><b>Sparkle gem.</b> Match four, or make an L or T. When matched, it clears its whole row and column. Swap two sparkles to clear three rows and three columns.</p></div>
 <div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#gs"/></svg></div><p><b>Snowflake.</b> Match five in a line. Swap it with any gem to clear every gem of that kind. Swap it with a sparkle, and every gem of that kind becomes a sparkle first.</p></div>
@@ -133,9 +136,14 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <p>Tap the star count above the board to spend them on special boards. A board stays yours once you unlock it.</p>
 <p>Finishing levels also lights the winter constellations. Tap the small star pattern above the board to see your sky.</p>
 <div class="go"><button data-x class="main">Got it</button></div></dialog>
+<dialog id="best" aria-label="High scores"><h2>High scores</h2><div id="bestl"></div><div class="go"><button data-x class="main">Close</button></div></dialog>
 <dialog id="setd" aria-label="Settings"><h2>Settings</h2>
 <label class="sw">Bell sounds<input type="checkbox" id="sound" role="switch"></label>
+<label class="sw">Music<input type="checkbox" id="musicon" role="switch"></label>
+<label class="vol">Music volume<input type="range" id="musicvol" min="0" max="100" step="5"></label>
 <h3>Mode</h3><div id="modes"></div><p style="margin:10px 0 0">Each mode keeps its own game, so you can switch and come back.</p>
+<h3>Progress</h3><p>This clears your games, stars, special boards, constellations and high scores.</p><button id="wipe" style="width:100%">Reset all progress</button><button id="unwipe" style="width:100%;margin-top:10px" hidden>Bring back my earlier progress</button>
+<p id="ver" style="margin:16px 0 0;font-size:14px;text-align:center"></p>
 <div class="go"><button data-x class="main">Done</button></div></dialog>
 <dialog id="con" class="night" tabindex="-1" aria-labelledby="conn"><svg id="cons" viewBox="0 0 360 320" aria-hidden="true"></svg><h2 id="conn" class="late"></h2><div id="cont" class="late"></div><p id="cheer"><span class="late" style="display:block"></span><i></i></p><button data-x class="main">Keep playing</button></dialog>
 <dialog id="map" class="night" tabindex="-1" aria-labelledby="maph"><h2 id="maph" style="font-size:26px">Your winter sky</h2><p id="mapp"></p><svg id="maps" viewBox="0 0 360 430"></svg><button data-x class="main" style="margin-top:12px">Close</button></dialog>
@@ -244,7 +252,8 @@ const BOARDS=[
 ].map((b,i)=>({...b,id:'b'+i,cost:PRICES[i]}));
 
 /* ---------- State ---------- */
-let S={at:'relaxed',mode:'relaxed',sound:true,stars:0,owned:[],won:[],best:{},games:{},sky:{n:0,p:0}};   // S.at is a mode name or a special board's id
+const FRESH=()=>({at:'relaxed',mode:'relaxed',sound:true,stars:0,owned:[],won:[],best:{},games:{},sky:{n:0,p:0}});
+let S=FRESH();   // S.at is a mode name or a special board's id
 let G=[], P={}, rule=MODES.relaxed, sel=null, cur=null, busy=false, sound=true, turn={};   // G[r][c]={t:0-6 or -1 for the snowflake, s:sparkle?, z:frozen?, el}; P is the game being played
 const special=()=>S.at[0]==='b', kinds=()=>rule.climb?CLIMB.kinds(P.level):rule.kinds||6, art=()=>SETS[rule.set||'gems'];
 const lights=()=>rule.clear||Math.min(140,50+P.level*10);
@@ -399,12 +408,22 @@ $('hint').onclick=()=>{wake();hint();idle()};
 const star='<svg class="st" aria-hidden="true"><use href="#star"/></svg>';
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target.closest('[data-x]')||(e.target===d&&d.id!=='end'))d.close()});
 $('help').onclick=()=>{$('helpd').showModal();$('helpd').scrollTop=0};
-$('fresh').onclick=()=>{$('askt').textContent=special()?`Start ${rule.name} over?`:'Start over from level 1? You keep your stars and special boards.';$('ask').showModal()};
-$('yes').onclick=async()=>{$('ask').close();await free();ticking=false;record();begin();say('Have fun!')};
+const sure=(text,yes,then)=>{$('askt').textContent=text;$('yes').textContent=yes;$('yes').onclick=async()=>{$('ask').close();await free();ticking=false;then()};$('ask').showModal()};
+$('fresh').onclick=()=>sure(special()?`Start ${rule.name} over?`:'Start over from level 1? You keep your stars and special boards.','Start over',()=>{record();begin();say('Have fun!')});
+// a reset puts the old progress aside, and bringing it back puts the current progress aside in its place
+const OLD=KEY+'-old',aside=()=>{try{return localStorage.getItem(OLD)}catch{return null}};
+function replace(o){const now=JSON.stringify(pack());try{localStorage.setItem(OLD,now)}catch{}
+  S={...FRESH(),...o,sound};G=[];show(S.at);purse();glyph();save();$('setd').close();if(lost())card()}
+$('wipe').onclick=()=>sure('Reset all progress? You can bring it back from Settings until you reset again.','Reset',()=>{replace({});say('Have fun!')});
+$('unwipe').onclick=()=>sure('Bring back your earlier progress? What you have now will be put aside instead.','Bring it back',()=>{const o=JSON.parse(aside());if(o?.games)replace(o)});
+const num=n=>n.toLocaleString('en-US'),bestOf=k=>Math.max(S.best[k]||0,S.games[k]?.score||0);   // a game in progress can already be the best one
+$('scoreb').onclick=()=>{pack();$('bestl').innerHTML=Object.entries(MODES).map(([k,m])=>{const g=S.games[k];return`<div class="hs"><span><strong style="font-weight:600">${m.name}</strong><small>${g?`Current game: ${num(g.score)}, level ${g.level}`:'Not played yet'}</small></span><b>${bestOf(k)?num(bestOf(k)):'\u2013'}</b></div>`}).join('');$('best').showModal()};
 $('sound').onchange=e=>{sound=e.target.checked;wake();if(master)master.gain.value=+sound;if(sound)tone(196);save()};
 $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<label class="pick"><input type="radio" name="mode" id="m-${k}" value="${k}"><span><b>${m.name}</b>${m.say}</span></label>`).join('');
 $('modes').onchange=e=>{S.mode=e.target.value;visit(S.mode)};
-$('gear').onclick=()=>{$('sound').checked=sound;$('m-'+S.mode).checked=true;$('setd').showModal()};
+$('ver').textContent='Winter gems, version '+document.querySelector('meta[name=version]').content;
+$('musicon').onchange=e=>{music.set(e.target.checked)};$('musicvol').oninput=e=>music.volume(e.target.value/100);
+$('gear').onclick=()=>{const p=music.prefs();$('musicon').checked=p.on;$('musicvol').value=p.volume*100;$('unwipe').hidden=!aside();$('sound').checked=sound;$('m-'+S.mode).checked=true;$('setd').showModal()};
 function shop(){$('shopp').textContent=`You have ${S.stars} ${S.stars===1?'star':'stars'}. Unlock a board once and replay it whenever you like. None of them can be lost.`;$('home').hidden=!special();$('home').style.display=special()?'':'none';
   $('list').innerHTML=BOARDS.map(b=>{const own=S.owned.includes(b.id),short=b.cost-S.stars,going=S.games[b.id]&&!S.games[b.id].done;
     return `<div class="bd"><div><div class="trio" style="background:${b.tint[0]}">${SETS[b.set].slice(0,5).map(i=>`<svg viewBox="0 0 100 100"><use href="#${i}"/></svg>`).join('')}</div><b>${b.name}${S.won.includes(b.id)?' (won)':''}</b><p>${b.say}</p></div>`+
@@ -488,6 +507,88 @@ const tone=(f,len=2.6,vol=.1,when=0)=>{if(!sound||!AC)return;const t=AC.currentT
 const NOTE=[131,147,165,196,220,262,294,330];
 const chime=(ch,n)=>{for(let i=0;i<Math.min(3,Math.ceil(n/3));i++)tone(NOTE[Math.min(7,ch-1+i*2)],2.8,.11,i*.2)};
 const fanfare=()=>[330,294,262,196,262,196,131].forEach((f,i)=>tone(f,3.4,.11,i*.3));
+
+/* ---------- Music: short melodies, made up as they play, in the manner of French and English hymns of the 12th to 15th centuries ----------
+   None of them is a real hymn, and none is recorded. Each has the old form: a phrase that stops away from the home note, the same phrase
+   again closing on it, then an answer that starts higher. The way of making the strings, the reeds and the stone echo comes from
+   Hollowmere (music.js there). The setting belongs to the device, so it is not part of the save. */
+const music=(()=>{
+const KEY='winter-gems-music';let prefs={on:false,volume:.6};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}};
+// The medieval modes: the steps of the scale, the home note, and the lowest note of the drone.
+const MODES=[{n:'Dorian',scale:[0,2,3,5,7,9,10],top:62,home:38},{n:'Mixolydian',scale:[0,2,4,5,7,9,10],top:55,home:43},{n:'Aeolian',scale:[0,2,3,5,7,8,10],top:57,home:45},{n:'Lydian',scale:[0,2,4,6,7,9,11],top:53,home:41},{n:'Ionian',scale:[0,2,4,5,7,9,11],top:60,home:36}];
+// Who plays: the first has the melody, and a second holds the first note of each bar.
+const PLAYERS=[['psaltery'],['gurdy'],['cello'],['psaltery','cello'],['psaltery','gurdy'],['cello','psaltery'],['gurdy','cello']];
+// The rhythms of a bar of three beats. Most tunes use one pattern more than the others.
+const BARS=[[2,1],[1,1,1],[1,2],[1.5,.5,1],[2,.5,.5]];
+const any=a=>a[Math.floor(Math.random()*a.length)],chance=p=>Math.random()<p;
+// Three bars that go from one step of the scale to another by way of a high point, mostly by single steps. Returns [step, beats].
+function phrase(from,peak,to,own){const bars=[own,chance(.6)?own:any(BARS),chance(.5)?own:any(BARS)],B=bars.flatMap(b=>b.map((d,i)=>[d,i===0])),n=B.length,hi=Math.ceil(n*rand(.35,.6)),out=[[from,B[0][0]]];
+  peak=Math.min(peak,from+Math.ceil(hi*1.3),to+Math.ceil((n-1-hi)*1.3));   // no higher than these notes can climb and come down again
+  let p=from,was=0;
+  for(let i=1;i<n;i++){const goal=i<=hi?peak:to,left=(i<=hi?hi:n-1)-i,opts=[];
+    for(const d of[-2,-1,0,1,2]){const q=p+d;if(q<-3||q>8||Math.abs(goal-q)>left*2)continue;
+      let w=[.25,.5,2][Math.abs(d)===1?2:d?1:0];if(Math.abs(was)===2)w*=d===-Math.sign(was)?4:.3;   // a leap is answered by a step back
+      if(d===0&&was===0)w=.01;if(B[i][1]&&[0,2,4].includes((q+7)%7))w*=2.5;if(Math.abs(goal-q)<Math.abs(goal-p))w*=1.8;opts.push([d,w])}
+    if(!opts.length)opts.push([Math.sign(goal-p)||-1,1]);
+    let r=Math.random()*opts.reduce((a,o)=>a+o[1],0),d=opts.at(-1)[0];for(const o of opts)if((r-=o[1])<=0){d=o[0];break}
+    p+=d;was=d;out.push([p,B[i][0]])}
+  return out}
+// A whole melody: [note, beats, first in its bar?, first in its phrase?]
+function compose(mode){const own=any(BARS),open=any([1,4,-1]),a=phrase(any([0,0,2,4]),any([4,5,6]),any([2,3]),own),b=phrase(any([4,5,7]),any([7,7,8]),any([2,3]),own);
+  const shut=chance(.5)?[[1,2],[-1,1],[0,3]]:[[1,2],[1,1],[0,3]],stop=[[open+1,2],[open+1,1],[open,3]],parts=[[...a,...stop],[...a,...shut]];
+  if(chance(.75))parts.push([...b,...stop],[...b,...shut]);if(chance(.4))parts.push([...a,...shut]);
+  return parts.flatMap(p=>{let at=0;return p.map(([k,d],i)=>{const x=[mode.top+mode.scale[(k+7)%7]+12*Math.floor(k/7),d,at%3===0,i===0];at+=d;return x})})}
+let ctx=null,main,dry,wet,out=null,timer=null,next=0,queue=[],mode=null,who=null,strings=new Map();
+const hz=m=>440*2**((m-69)/12),rand=(a,b)=>a+Math.random()*(b-a),level=()=>1.5*prefs.volume**2;
+function setUp(c){ctx=c;strings=new Map();main=ctx.createGain();main.gain.value=level();const lim=ctx.createDynamicsCompressor();main.connect(lim).connect(ctx.destination);
+  dry=ctx.createGain();dry.gain.value=.75;dry.connect(main);
+  const n=Math.round(ctx.sampleRate*3.2),b=ctx.createBuffer(2,n,ctx.sampleRate);   // a stone church: noise that dies away, different in each ear
+  for(let k=0;k<2;k++){const d=b.getChannelData(k);let low=0;for(let i=0;i<n;i++){low=low*.6+(Math.random()*2-1)*.4;d[i]=low*(1-i/n)**3}}
+  const verb=ctx.createConvolver();verb.buffer=b;wet=ctx.createGain();wet.gain.value=.5;wet.connect(verb).connect(main)}
+function newOut(){queue=[];out=ctx.createGain();out.connect(dry);out.connect(wet)}
+function env(t,d,v,up,down){const g=ctx.createGain();up=Math.min(up,d/3);down=Math.min(down,d/2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+d-down);g.gain.linearRampToValueAtTime(0,t+d);g.connect(out);return g}
+// a bowed or wheeled string: two slightly mistuned sawtooth waves through resonances of [frequency, sharpness, strength]
+function bow(m,t,d,g,peaks,spread,wobble){const ins=peaks.map(([f,q,a])=>{const p=ctx.createBiquadFilter(),x=ctx.createGain();p.type='bandpass';p.frequency.value=f;p.Q.value=q;x.gain.value=a;p.connect(x).connect(g);return p});
+  for(const k of[-1,1]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=k*rand(spread/2,spread);ins.forEach(i=>o.connect(i));
+    if(wobble&&d>.5){const w=ctx.createOscillator(),x=ctx.createGain();w.frequency.value=rand(4.6,5.4);x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(wobble,t+Math.min(.8,d));w.connect(x).connect(o.detune);w.start(t);w.stop(t+d+.1)}
+    o.start(t);o.stop(t+d+.1)}}
+const GURDY=[[420,1.6,.6],[1000,2.5,.8],[1900,3,.65],[3100,3,.3]],CELLO=[[150,1.1,1],[330,1.6,.9],[700,2,.5],[1500,2.2,.2]];
+// one plucked wire string, made once for each note (Karplus-Strong)
+function wire(m){if(strings.has(m))return strings.get(m);const sr=22050,f=hz(m),p=Math.max(2,Math.floor(sr/f-.5)),n=sr*3,b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);let soft=0,peak=0;
+  for(let i=0;i<p;i++){soft=soft*.35+(Math.random()*2-1)*.65;d[i]=soft}for(let i=p;i<n;i++)d[i]=.4988*(d[i-p]+(i>p?d[i-p-1]:0));
+  for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]=d[i]/(peak||1)*Math.min(1,(n-i)/5000);
+  const r={b,rate:f*(p+.5)/sr};strings.set(m,r);return r}
+function pluck(m,t,v){const {b,rate}=wire(m),src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;src.playbackRate.value=rate;f.type='lowpass';f.frequency.value=3000;g.gain.value=v*rand(.85,1);src.connect(f).connect(g).connect(out);src.start(t+rand(0,.015))}
+const PLAY={
+  psaltery:(m,t,d,v)=>{pluck(m+12,t,.42*v);if(d>1.1)pluck(m+12,t+d*.66,.15*v)},   // a long note is struck again, softly
+  gurdy:(m,t,d,v)=>bow(m,t,d*1.02,env(t,d*1.02,.19*v,.025,.04),GURDY,7,0),
+  cello:(m,t,d,v)=>bow(m-12,t,d*1.04,env(t,d*1.04,.19*v,.09,.12),CELLO,4,6)};
+const drone=(home,t,d,peaks,v)=>[[0,.075],[7,.045],[12,.03]].forEach(([up,a])=>bow(home+up,t,d,env(t,d,a*v,1.4,2),peaks,5,0));
+// notes wait here and are made about two seconds before they sound, so that a phone never works on a whole tune at once
+const later=(t,f)=>queue.push([t,f]),flush=until=>{const due=queue.filter(q=>q[0]<=until);queue=queue.filter(q=>q[0]>until);due.forEach(q=>q[1]())};
+// One melody over its drone. The next one has another mode and other players.
+function play(t){mode=any(MODES.filter(m=>m!==mode));who=any(PLAYERS.filter(w=>w!==who));return perform(compose(mode),mode,who,t)}
+function perform(notes,{home},[lead,low],t){const beat=rand(.4,.56),dur=notes.reduce((n,x)=>n+x[1],0)*beat,wheel=lead==='gurdy'||low==='gurdy',from=t;
+  later(from,()=>drone(home,from,dur+4.5,wheel?GURDY:CELLO,wheel?1.1:1.3));t+=1.6;
+  for(const [m,b,bar,first] of notes){const s=t,d=b*beat,grace=b>=2&&chance(.12);
+    later(s,()=>{if(grace){PLAY[lead](m+2,s,.1,.6);PLAY[lead](m,s+.1,d-.1,.95)}else PLAY[lead](m,s,d,b<1?.88:1);   // now and then a small ornament from above
+      if(low&&bar)PLAY[low](m,s,3*beat,low==='psaltery'?.6:.45);
+      if(first&&lead==='cello')[12,19,24].forEach((up,k)=>pluck(home+up,s+k*.09,.12))});   // a soft chord opens each phrase
+    t+=d}
+  return t+rand(3,7)}
+function tick(){if(!ctx||ctx.state!=='running')return;if(!out)newOut();if(next<ctx.currentTime+1.5)next=play(Math.max(next,ctx.currentTime+.2));flush(ctx.currentTime+2)}
+function start(){try{if(!ctx)setUp(new AudioContext());ctx.resume().catch(()=>{});main.gain.cancelScheduledValues(ctx.currentTime);main.gain.setTargetAtTime(level(),ctx.currentTime,.3);if(!timer)timer=setInterval(tick,250)}catch{}}
+function stop(){clearInterval(timer);timer=null;if(!ctx)return;main.gain.setTargetAtTime(0,ctx.currentTime,.2);setTimeout(()=>{if(!timer)ctx.suspend().catch(()=>{})},1200)}
+document.addEventListener('pointerdown',()=>{if(prefs.on&&(!timer||ctx?.state!=='running'))start()},true);   // a browser starts sound only after a tap
+document.addEventListener('visibilitychange',()=>{if(prefs.on)document.hidden?stop():ctx&&start()});
+return{MODES,PLAYERS,compose,prefs:()=>({...prefs}),
+  set(on){prefs.on=on;keep();on?start():stop()},
+  volume(v){prefs.volume=Math.max(0,Math.min(1,v));keep();if(ctx&&timer)main.gain.setTargetAtTime(level(),ctx.currentTime,.1)},
+  // one melody without a speaker, to check how loud it is (tests/smoke.js)
+  async render(m,w,seconds){const was=[ctx,main,dry,wet,out,queue,strings],off=new OfflineAudioContext(2,44100*seconds,44100);setUp(off);main.gain.value=1.5*.36;newOut();perform(compose(MODES[m]),MODES[m],PLAYERS[w],.1);flush(seconds);
+    const b=await off.startRendering();[ctx,main,dry,wet,out,queue,strings]=was;return b}}})();
+window.winterMusic=music;
 
 /* ---------- Sparkles over the board ---------- */
 const fx=$('fx'),fc=fx.getContext('2d');let bits=[],beams=[];

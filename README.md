@@ -27,13 +27,20 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | How stars are earned | `EARN` |
 | Constellations and levels needed | `CON` (`need` is the number of levels) |
 | Bell sound | `BELL`, `NOTE`, `tone`, `chime`, `fanfare` |
+| Music: scales, instruments, rhythms and melodies | `MODES`, `PLAYERS`, `BARS` and `compose` in the Music section |
 | Background scenery | `drawScene`, `tree` |
 
 Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`, `gift`, `big` and `up` add twists.
 
 ## Saved games
 
-Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. When changing the save format, keep old saves loading (see `start`).
+Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the music setting is in `winter-gems-music`. When changing the save format, keep old saves loading (see `start`).
+
+## Music
+
+The page composes and plays the music itself, with no recordings. It is off until the player turns it on in Settings.
+
+The melodies take their form from French and English hymns of the 12th to 15th centuries, and none of them is a real hymn. `compose` writes a new one each time: a phrase with an open ending, the same phrase with a closed one, and usually an answer that starts higher. Each melody is in a medieval mode over a drone, for psaltery, hurdy-gurdy, cello or two of them, and the next one changes both the mode and the players.
 
 ## Test
 

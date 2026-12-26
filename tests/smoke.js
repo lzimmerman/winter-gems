@@ -54,6 +54,30 @@ async function check(type, name, viewport) {
     const climb = (await saved()).games.climb; assert(climb.level >= 10, 'Climb goes up a level'); assert(climb.g.flat().some((x) => x[2]), 'Climb freezes gems');
     await setup('climb', [[1, 1, [6, 0, 0]], [2, 4, [6, 1, 0]], [3, 2, [-1, 0, 0]], [4, 5, [6, 0, 1]], [6, 1, [1, 0, 1]], [6, 4, [1, 0, 1]], [5, 3, [3, 0, 1]], [5, 6, [2, 0, 1]], [7, 0, [3, 0, 1]], [0, 2, [2, 1, 1]]], { level: 12 });
     await page.waitForTimeout(1000); await page.screenshot({ path: path.join(shots, name + '-climb.png') });
+    // high scores, version, reset and its undo
+    await setup('timed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { score: 777, time: 90 });
+    await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.best.moves = 5555; S.stars = 9; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
+    await page.locator('#scoreb').click(); const list = await page.locator('#bestl').innerText(); assert.match(list, /5,555/); assert.match(list, /777/);
+    await page.screenshot({ path: path.join(shots, name + '-scores.png') }); await page.locator('#best [data-x]').click();
+    await page.locator('#gear').click(); assert.match(await page.locator('#ver').innerText(), /version \d+\.\d+\.\d+/); assert(!await page.locator('#unwipe').isVisible());
+    await page.locator('#wipe').click(); await page.locator('#yes').click(); await page.waitForTimeout(600);
+    let now = await saved(); assert.equal(now.stars, 0); assert.deepEqual(now.best, {}); assert.equal(now.at, 'relaxed'); assert.equal(await score(), 0);
+    await page.locator('#gear').click(); await page.locator('#unwipe').click(); await page.locator('#yes').click(); await page.waitForTimeout(600);
+    now = await saved(); assert.equal(now.stars, 9); assert.equal(now.best.moves, 5555); assert.equal(now.at, 'timed'); assert.equal(await score(), 777);
+    // music: the switch and the volume are saved, the melodies are well made, and every mix of players is neither silent nor too loud
+    await page.locator('#gear').click(); await page.locator('#musicon').click(); await page.locator('#musicvol').fill('40'); await page.waitForTimeout(1500);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('winter-gems-music'))), { on: true, volume: .4 });
+    await page.locator('#setd').evaluate((d) => { d.scrollTop = 0; }); await page.screenshot({ path: path.join(shots, name + '-settings.png') });
+    await page.locator('#setd').evaluate((d) => { d.scrollTop = 9999; }); await page.screenshot({ path: path.join(shots, name + '-settings2.png') }); await page.locator('#musicon').click();
+    const tunes = await page.evaluate(() => winterMusic.MODES.flatMap((m, k) => Array.from({ length: 200 }, () => ({ k, home: m.top, notes: winterMusic.compose(m) }))));
+    for (const { home, notes } of tunes) {
+      const beats = notes.reduce((n, x) => n + x[1], 0); assert.equal(beats % 15, 0, 'whole phrases of five bars'); assert.equal(notes.at(-1)[0], home, 'it closes on the home note');
+      assert(notes.every((x) => x[0] >= home - 7 && x[0] <= home + 16), 'the notes are in range'); assert(notes.every((x, i) => !i || x[3] || Math.abs(x[0] - notes[i - 1][0]) <= 12), 'no wild leaps');
+    }
+    assert(new Set(tunes.map((t) => t.k + JSON.stringify(t.notes))).size > 990, 'the melodies differ');
+    const loud = await page.evaluate(async () => { const out = []; for (let w = 0; w < winterMusic.PLAYERS.length; w++) {
+      const d = (await winterMusic.render(w % 5, w, 10)).getChannelData(0); let peak = 0, sum = 0; for (const x of d) { peak = Math.max(peak, Math.abs(x)); sum += x * x; } out.push([winterMusic.MODES[w % 5].n, winterMusic.PLAYERS[w].join('+'), +peak.toFixed(2), +Math.sqrt(sum / d.length).toFixed(3)]); } return out; });
+    for (const x of loud) { console.log('  ' + x.join('  ')); assert(x[2] < .98 && x[3] > .008, x.join(' ') + ' is silent or too loud'); }
     assert.deepEqual(errors, []); console.log(name + ': passed');
   } finally { await b.close(); }
 }
