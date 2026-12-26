@@ -65,7 +65,12 @@ async function check(type, name, viewport) {
     await page.locator('#gear').click(); await page.locator('#unwipe').click(); await page.locator('#yes').click(); await page.waitForTimeout(600);
     now = await saved(); assert.equal(now.stars, 9); assert.equal(now.best.moves, 5555); assert.equal(now.at, 'timed'); assert.equal(await score(), 777);
     // music: the switch and the volume are saved, the melodies are well made, and every mix of players is neither silent nor too loud
-    await page.locator('#gear').click(); await page.locator('#musicon').click(); await page.locator('#musicvol').fill('40'); await page.waitForTimeout(1500);
+    await page.locator('#gear').click(); assert(!await page.locator('#musicon').isVisible(), 'the Sound section starts closed'); await page.screenshot({ path: path.join(shots, name + '-settings-closed.png') });
+    await page.locator('#sounds summary').click(); assert(!await page.locator('#sound').isChecked() && !await page.locator('#musicon').isChecked(), 'all sound is off at first');
+    await page.locator('#sound').click(); await page.locator('#soundvol').fill('30');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('winter-gems-effects'))), { on: true, volume: .3 });
+    assert.deepEqual(await page.evaluate(() => winterMusic.ready()), { psaltery: 11, cello: 9 }, 'the recordings load');
+    await page.locator('#musicon').click(); await page.locator('#musicvol').fill('40'); await page.waitForTimeout(1500);
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('winter-gems-music'))), { on: true, volume: .4 });
     await page.locator('#setd').evaluate((d) => { d.scrollTop = 0; }); await page.screenshot({ path: path.join(shots, name + '-settings.png') });
     await page.locator('#setd').evaluate((d) => { d.scrollTop = 9999; }); await page.screenshot({ path: path.join(shots, name + '-settings2.png') }); await page.locator('#musicon').click();

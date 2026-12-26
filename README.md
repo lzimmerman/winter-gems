@@ -1,6 +1,6 @@
 # Winter gems
 
-A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. Everything is in `index.html`: no build step and no dependencies. The only outside request is the Fredoka font from Google Fonts, which falls back to a system font offline.
+A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, and the recordings for the music are in `samples.js`: no build step and no dependencies. The only outside request is the Fredoka font from Google Fonts, which falls back to a system font offline.
 
 ## Run it
 
@@ -34,13 +34,15 @@ Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`,
 
 ## Saved games
 
-Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the music setting is in `winter-gems-music`. When changing the save format, keep old saves loading (see `start`).
+Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound settings are in `winter-gems-music` and `winter-gems-effects`. When changing the save format, keep old saves loading (see `start`).
 
 ## Music
 
-The page composes and plays the music itself, with no recordings. It is off until the player turns it on in Settings.
+The page composes the music itself. Music and sound effects are off until the player turns them on in Settings, under Sound.
 
-The melodies take their form from French and English hymns of the 12th to 15th centuries, and none of them is a real hymn. `compose` writes a new one each time: a phrase with an open ending, the same phrase with a closed one, and usually an answer that starts higher. Each melody is in a medieval mode over a drone, for psaltery, hurdy-gurdy, cello or two of them, and the next one changes both the mode and the players.
+The melodies take their form from French and English hymns of the 12th to 15th centuries, and none of them is a real hymn. `compose` writes a new one each time: a phrase with an open ending, the same phrase with a closed one, and usually an answer that starts higher. Each melody is in a medieval mode over a drone, for psaltery, cello or both, and the next one changes both the mode and the players.
+
+The psaltery is from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) and the cello section is from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), both released under CC0 1.0 (public domain). `tools/prep-samples.js` makes `samples.js` from them. The page loads that file only when music is on, and plays strings modelled in the page if it cannot load.
 
 ## Test
 
