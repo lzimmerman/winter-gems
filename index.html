@@ -122,6 +122,7 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <dialog id="end" class="say"><h2 id="endh"></h2><p id="endp"></p><div class="go"><button id="endb"></button><button id="enda" class="main"></button></div></dialog>
 <dialog id="helpd" aria-label="Help"><h2>How to play</h2>
 <p>Swipe a gem, or tap two neighbors, to line up three or more of a kind. Light every bulb on the string to finish the level.</p>
+<p>The game ends when no swap can make a match, and your best score is saved for each mode. Special boards are reshuffled instead, so you can always finish them.</p>
 <h3>Special gems</h3>
 <div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#g0"/><use href="#ray"/></svg></div><p><b>Sparkle gem.</b> Match four, or make an L or T. When matched, it clears its whole row and column.</p></div>
 <div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#gs"/></svg></div><p><b>Snowflake.</b> Match five in a line. Swap it with any gem to clear every gem of that kind.</p></div>
@@ -218,7 +219,7 @@ const six=k=>[0,1,2,3,4,5].map(i=>k+i), SETS={gems:six('g'),ornaments:six('o'),s
 
 /* ---------- Modes and special boards ---------- */
 const MODES={
-  relaxed:{name:'Relaxed',say:'No limits and no losing. Play as long as you like.'},
+  relaxed:{name:'Relaxed',say:'No move limit and no clock. The game ends only when there are no moves left.'},
   moves:{name:'Limited moves',say:'Light every bulb within 20 moves a level.',moves:20},
   timed:{name:'Timed',say:'Light every bulb before the clock runs out.',time:90},
   ice:{name:'Break the ice',say:'Clear the gems under the ice. No limits.',ice:1}
@@ -245,7 +246,7 @@ const lights=()=>rule.clear||Math.min(140,50+P.level*10);
 // how far along the current goal is: [done, total]
 const goal=()=>rule.ice?[P.iceN-P.ice.reduce((a,b)=>a+b,0),P.iceN]:rule.make?[P.made,rule.make]:rule.collect?Object.entries(rule.collect).reduce(([d,n],[t,k])=>[d+Math.min(k,P.got[t]),n+k],[0,0]):[P.lit,lights()];
 const met=()=>{const [d,n]=goal();return d>=n};
-const lost=()=>!special()&&!met()&&((rule.moves&&P.moves<=0)||(rule.time&&P.time<=0));
+const lost=()=>!special()&&!met()&&(P.stuck||(rule.moves&&P.moves<=0)||(rule.time&&P.time<=0));
 const inside=(r,c)=>r>=0&&r<H&&c>=0&&c<W;
 const at=(r,c)=>G[r]&&G[r][c];
 const pack=()=>{if(G.length)P.g=G.map(R=>R.map(x=>[x.t,x.s?1:0]));S.games[S.at]=P;S.sound=sound;return S};
@@ -320,7 +321,7 @@ async function after(){
   if(special()){if(met()){P.done=1;if(!S.won.includes(S.at))S.won.push(S.at);hud();fanfare();gust=1;save();await wait(900);await shine(2);card();return}}
   else while(met()){const extra=rule.ice?0:P.lit-lights();P.level++;hud(true);say('Level '+P.level+'!');fanfare();drawScene();gust=1;await wait(1100);newLevel(extra);await shine(1)}
   if(lost()){card();return}
-  if(!move())await shuffle();
+  if(!move()){if(special())await shuffle();else{P.stuck=1;save();await wait(500);card()}}   // no moves left: a regular game is over, a special board is reshuffled
 }
 function newLevel(extra=0){P.lit=extra;P.moves=rule.moves;P.time=rule.time;P.from=P.score;P.ice=Array(W*H).fill(0);
   if(Array.isArray(rule.ice))for(const [r1,r2,c1,c2,n] of rule.ice)for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)P.ice[id(r,c)]=n;
@@ -336,15 +337,16 @@ function show(at){S.at=at;rule=special()?BOARDS.find(b=>b.id===at):MODES[at];sel
   const old=S.games[at];if(old&&!old.done&&fits(old.g)){P={...blank(),...old};if(!P.ice.length)P.ice=Array(W*H).fill(0);$('gems').innerHTML='';G=P.g.map((R,r)=>R.map(([t,s],c)=>make(t,s,r,c)));hud();frost();drawScene()}else begin();idle()}
 const free=async()=>{while(busy)await new Promise(r=>setTimeout(r,60))};
 async function visit(at){await free();save();ticking=false;show(at);save();if(lost())card();else say(rule.name)}
-function card(){const w=special(),n=P.score.toLocaleString('en-US');
-  if(!w){const b=S.best[S.at]||0;S.best[S.at]=Math.max(b,P.score);
-    $('endh').textContent=rule.time?'Out of time':'Out of moves';$('endp').textContent=`You reached level ${P.level} with ${n} points.`+(P.score>b?' That\u2019s your best yet!':` Your best is ${b.toLocaleString('en-US')}.`);
+const record=()=>{const b=S.best[S.at]||0;if(!special())S.best[S.at]=Math.max(b,P.score);return b};   // saves the high score and returns the one before it
+function card(){const w=special(),n=P.score.toLocaleString('en-US');$('enda').hidden=!!P.stuck;
+  if(!w){const b=record();
+    $('endh').textContent=P.stuck?'No moves left':rule.time?'Out of time':'Out of moves';$('endp').textContent=`You reached level ${P.level} with ${n} points.`+(P.score>b?' That\u2019s your best yet!':` Your best is ${b.toLocaleString('en-US')}.`);
     $('enda').textContent='Try this level again';$('endb').textContent='New game';
-    $('enda').onclick=async()=>{$('end').close();await free();P.score=P.from;ticking=false;newLevel();save()};$('endb').onclick=async()=>{$('end').close();await free();ticking=false;begin()}}
-  else{$('endh').textContent=rule.name+' complete!';$('endp').textContent=`${n} points. This board is yours to replay any time.`;
+    $('enda').onclick=async()=>{$('end').close();await free();P.score=P.from;ticking=false;if(!move())deal();newLevel();save()};$('endb').onclick=async()=>{$('end').close();await free();ticking=false;begin()};$('endb').className=P.stuck?'main':''}
+  else{$('endb').className='';$('endh').textContent=rule.name+' complete!';$('endp').textContent=`${n} points. This board is yours to replay any time.`;
     $('enda').textContent='Back to my game';$('endb').textContent='Play again';$('enda').onclick=()=>{$('end').close();visit(S.mode)};$('endb').onclick=async()=>{$('end').close();await free();begin()}}
   if(!$('end').open)$('end').showModal();save()}
-let ticking=false;setInterval(()=>{if(!rule.time||!ticking||document.hidden||document.querySelector('dialog[open]')||P.time<=0||met())return;P.time=Math.max(0,P.time-.25);status();if(P.time<=0&&!busy)card()},250);
+let ticking=false;setInterval(()=>{if(!rule.time||!ticking||document.hidden||document.querySelector('dialog[open]')||P.time<=0||P.stuck||met())return;P.time=Math.max(0,P.time-.25);status();if(P.time<=0&&!busy)card()},250);
 async function swap(a,b){
   if(busy||!inside(...b))return;if(P.done||lost())return card();busy=true;pickAt(null);idle();turn={n:0,chain:0,gifts:0,flakes:0};
   const spend=()=>{P.turns++;if(rule.moves)P.moves--;ticking=true;hud()};
@@ -381,7 +383,7 @@ const star='<svg class="st" aria-hidden="true"><use href="#star"/></svg>';
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target.closest('[data-x]')||(e.target===d&&d.id!=='end'))d.close()});
 $('help').onclick=()=>{$('helpd').showModal();$('helpd').scrollTop=0};
 $('fresh').onclick=()=>{$('askt').textContent=special()?`Start ${rule.name} over?`:'Start over from level 1? You keep your stars and special boards.';$('ask').showModal()};
-$('yes').onclick=async()=>{$('ask').close();await free();ticking=false;begin();say('Have fun!')};
+$('yes').onclick=async()=>{$('ask').close();await free();ticking=false;record();begin();say('Have fun!')};
 $('sound').onchange=e=>{sound=e.target.checked;wake();if(master)master.gain.value=+sound;if(sound)tone(196);save()};
 $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<label class="pick"><input type="radio" name="mode" id="m-${k}" value="${k}"><span><b>${m.name}</b>${m.say}</span></label>`).join('');
 $('modes').onchange=e=>{S.mode=e.target.value;visit(S.mode)};
