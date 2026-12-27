@@ -10,7 +10,7 @@
 
 # ---- settings for this game ----
 # The files and folders the game needs, and nothing else.
-FILES=(index.html samples.js)
+FILES=(index.html music.js samples.js)
 # Where the version is, and the text before and after it on its line.
 VERSION_FILE=index.html
 VERSION_BEFORE='<meta name="version" content="'

@@ -1,6 +1,6 @@
 # Winter gems
 
-A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, and the recordings for the music are in `samples.js`: no build step and no dependencies. The only outside request is the Fredoka font from Google Fonts, which falls back to a system font offline.
+A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, the music is in `music.js`, and its recordings are in `samples.js`: no build step and no dependencies. The only outside request is the Fredoka font from Google Fonts, which falls back to a system font offline.
 
 ## Run it
 
@@ -22,12 +22,13 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | Ornaments, sweets, birds and other pieces | `sp(...)` entries, grouped in `SETS` |
 | Game modes | `MODES` |
 | Climb's difficulty: kinds of gem and frozen gems per level | `CLIMB` |
+| Retries in a game, and the price of a reshuffle | `RETRIES`, `RESCUE` |
 | Special boards and their rules | `BOARDS` |
 | Star prices | `PRICES` |
 | How stars are earned | `EARN` |
 | Constellations and levels needed | `CON` (`need` is the number of levels) |
 | Bell sound | `BELL`, `NOTE`, `tone`, `chime`, `fanfare` |
-| Music: scales, instruments, rhythms and melodies | `MODES`, `PLAYERS`, `BARS` and `compose` in the Music section |
+| Music: scales, instruments, rhythms and melodies | `MODES`, `PLAYERS`, `BARS` and `compose` in `music.js` |
 | Background scenery | `drawScene`, `tree` |
 
 Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`, `gift`, `big` and `up` add twists.

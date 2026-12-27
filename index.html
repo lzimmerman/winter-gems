@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Winter gems</title>
-<meta name="version" content="1.3.0">
+<meta name="version" content="1.4.0">
 <meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, timed, climbing and ice-breaking modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
@@ -126,7 +126,7 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <dialog id="end" class="say"><h2 id="endh"></h2><p id="endp"></p><div class="go"><button id="endb"></button><button id="enda" class="main"></button></div></dialog>
 <dialog id="helpd" aria-label="Help"><h2>How to play</h2>
 <p>Swipe a gem, or tap two neighbors, to line up three or more of a kind. Light every bulb on the string to finish the level.</p>
-<p>The game ends when no swap can make a match, and your best score is saved for each mode. Tap your score to see them all. Special boards are reshuffled instead, so you can always finish them.</p>
+<p>The game ends when no swap can make a match, and your best score is saved for each mode. You can spend stars on a reshuffle to play on. Tap your score to see them all. Special boards are reshuffled instead, so you can always finish them.</p>
 <h3>Special gems</h3>
 <div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#g0"/><use href="#ray"/></svg></div><p><b>Sparkle gem.</b> Match four, or make an L or T. When matched, it clears its whole row and column. Swap two sparkles to clear three rows and three columns.</p></div>
 <div class="row"><div class="pic"><svg viewBox="0 0 100 100"><use href="#gs"/></svg></div><p><b>Snowflake.</b> Match five in a line. Swap it with any gem to clear every gem of that kind. Swap it with a sparkle, and every gem of that kind becomes a sparkle first.</p></div>
@@ -154,8 +154,10 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <dialog id="shop" aria-label="Special boards"><h2>Special boards</h2><p id="shopp"></p><button id="home" style="width:100%;margin-bottom:12px">Back to my regular game</button><div id="list"></div><div class="go"><button data-x class="main">Close</button></div></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 
+<script src="music.js"></script>
 <script>
 {
+const music=window.winterMusic;
 const PRICES=[15,18,21,24,27,30,33,36,40,45];
 const $=i=>document.getElementById(i), W=7, H=8, KEY='winter-gems-1';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -185,7 +187,6 @@ $('defs').innerHTML=SHAPES.map((P,k)=>{
   return `<symbol id="g${k}" viewBox="0 0 100 100" overflow="visible"><polygon points="${pt(P)}" transform="translate(0 4)" fill="#0a1a3b" stroke="#0a1a3b" stroke-width="7" stroke-linejoin="round" opacity=".5"/><polygon points="${pt(P)}" fill="${hsl(h,s,l-24)}" stroke="${hsl(h,s,l-(k==5?48:29))}" stroke-width="7" stroke-linejoin="round"/>${f}<polygon points="${pt(q)}" fill="${hsl(h,s,l+(k==5?6:7))}" stroke="${hsl(h,s,l-16)}" stroke-width="1.2"/>${k==3?flake(20,3.5,'#fff'):''}<ellipse cx="${k==4||k==1||k==2?44:36}" cy="${k==5?20:k==1?38:k==2?36:29}" rx="7" ry="4" transform="rotate(-35 40 30)" fill="#fff" opacity=".65"/></symbol>`}).join('')
  +`<symbol id="ray" viewBox="0 0 100 100" overflow="visible"><path d="M50-4L56 44L104 50L56 56L50 104L44 56L-4 50L44 44Z" fill="#fff" stroke="#17356b" stroke-width="2" stroke-opacity=".35"/></symbol>`
  +`<symbol id="gs" viewBox="0 0 100 100" overflow="visible"><circle cx="50" cy="53" r="46" fill="#0a1a3b" opacity=".5"/>${HUES.slice(0,6).map(([h,s,l],i)=>`<path d="M50 50L${ring(6,46,-Math.PI/2)[i]}A46 46 0 0 1 ${ring(6,46,-Math.PI/2)[(i+1)%6]}Z" fill="${hsl(h,s,l)}"/>`).join('')}<circle cx="50" cy="50" r="36" fill="#17356b"/>${flake(29,6,'#fff')}</symbol>`;
-$('tiles').innerHTML=Array.from({length:56},(_,i)=>`<rect x="${i%7+.03}" y="${Math.floor(i/7)+.03}" width=".94" height=".94" rx=".18" fill="${(i%7+Math.floor(i/7))%2?'#1c3d75':'#21457f'}"/>`).join('');
 
 /* ---------- Pieces for the special boards: base shapes, a shaded rim, then details clipped inside ---------- */
 const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`, pp=a=>'M'+pt(a).replace(/ /g,'L')+'Z';
@@ -234,24 +235,26 @@ const six=k=>[0,1,2,3,4,5].map(i=>k+i), SETS={gems:[...six('g'),'g6'],ornaments:
 /* ---------- Modes and special boards ---------- */
 const MODES={
   relaxed:{name:'Relaxed',say:'No move limit and no clock. The game ends only when there are no moves left.'},
-  moves:{name:'Limited moves',say:'Light every bulb within 20 moves a level.',moves:20},
-  timed:{name:'Timed',say:'Light every bulb before the clock runs out.',time:90},
+  moves:{name:'Limited moves',say:'Light every bulb before you run out of moves. Later levels allow fewer, and you have three retries a game.',moves:l=>l<10?20:Math.max(14,20-Math.floor((l-8)/2))},
+  timed:{name:'Timed',say:'Light every bulb before the clock runs out. It pauses while gems fall. Later levels are shorter, and you have three retries a game.',time:l=>Math.max(45,93-3*l)},
   climb:{name:'Climb',say:'Each level is harder: more kinds of gem appear, then frozen ones. The game ends when there are no moves left.',climb:1},
-  ice:{name:'Break the ice',say:'Clear the gems under the ice. No limits.',ice:1}
+  ice:{name:'Break the ice',say:'Clear the gems under the ice. The game ends only when there are no moves left.',ice:1}
 };
-// Climb: how many kinds of gem a level has, and how many frozen gems it starts with
-const CLIMB={kinds:l=>l<4?5:l<10?6:7,frozen:l=>l<6?0:Math.min(8,2+Math.floor((l-6)/2))};
+// Climb: how many kinds of gem a level has, how many frozen gems it starts with, and after how many moves another one freezes
+const CLIMB={every:4,kinds:l=>l<4?5:l<10?6:7,frozen:l=>l<6?0:Math.min(8,2+Math.floor((l-6)/2))};
+// Limited moves and Timed: retries in a game. RESCUE: the stars for a reshuffle when no moves are left; each one in a game costs this much more
+const RETRIES=3,RESCUE=10;
 // set: pieces · kinds: how many different ones · tint: board colors · then one goal (clear, collect, make, ice) and any twist (gift, big, up)
 const BOARDS=[
-  {name:'Ornament box',set:'ornaments',tint:['#4a2036','','#33152a'],say:'Clear 200 ornaments. Every 5 moves, one of them turns into a sparkle.',clear:200,gift:5},
-  {name:'Sweet shop',set:'sweets',kinds:5,tint:['#5b3350','','#3d2038'],say:'Clear 280 treats. Only five kinds, so chains come easily.',clear:280},
-  {name:'Snow day',set:'snowday',tint:['#2a5a80','','#1a3f5e'],say:'Clear 180 snow things. Here, everything floats up.',clear:180,up:1},
-  {name:'Winter birds',set:'birds',tint:['#2c5568','','#1b3b4b'],say:'Find 40 cardinals, 40 goldfinches and 40 blue jays.',collect:{0:40,1:40,3:40}},
-  {name:'Frozen pond',set:'gems',tint:['#27607a','','#174357'],say:'Break the ice over the whole middle of the board.',ice:[[1,6,1,5,1]]},
-  {name:'Northern sky',set:'sky',tint:['#2a2560','','#1a1742'],say:'Clear 320 sky lights. Matching four makes a snowflake.',clear:320,big:1},
+  {name:'Ornament box',set:'ornaments',tint:['#4a2036','','#33152a'],say:'Clear 300 ornaments. Every 5 moves, one of them turns into a sparkle.',clear:300,gift:5},
+  {name:'Sweet shop',set:'sweets',kinds:5,tint:['#5b3350','','#3d2038'],say:'Clear 420 treats. Only five kinds, so chains come easily.',clear:420},
+  {name:'Snow day',set:'snowday',tint:['#2a5a80','','#1a3f5e'],say:'Clear 270 snow things. Here, everything floats up.',clear:270,up:1},
+  {name:'Winter birds',set:'birds',tint:['#2c5568','','#1b3b4b'],say:'Find 60 cardinals, 60 goldfinches and 60 blue jays.',collect:{0:60,1:60,3:60}},
+  {name:'Frozen pond',set:'gems',tint:['#27607a','','#174357'],say:'Break the ice, which is thicker in the middle.',ice:[[1,6,0,6,1],[2,5,2,4,2]]},
+  {name:'Northern sky',set:'sky',tint:['#2a2560','','#1a1742'],say:'Clear 480 sky lights. Matching four makes a snowflake.',clear:480,big:1},
   {name:'Attic ornaments',set:'ornaments',tint:['#4a3a2c','','#32261c'],say:'Break the ice while the ornaments float up.',ice:[[0,3,0,6,1],[5,7,0,6,1]],up:1},
   {name:"Baker's dozen",set:'sweets',tint:['#553a2a','','#39251a'],say:'Bake 13 special treats: sparkles and snowflakes both count.',make:13},
-  {name:'Snowy owl hour',set:'birds',kinds:5,tint:['#243a5e','','#162642'],say:'Break thick ice with five kinds of bird.',ice:[[1,6,1,5,2]]},
+  {name:'Snowy owl hour',set:'birds',kinds:5,tint:['#243a5e','','#162642'],say:'Break thick ice with five kinds of bird.',ice:[[0,7,1,5,2]]},
   {name:'Midwinter night',set:'mix',tint:['#3a2152','','#25133a'],say:'A bit of everything: ice all over, thicker in the middle, floating pieces and a free sparkle every 5 moves.',ice:[[0,7,0,6,1],[2,5,1,5,2]],up:1,gift:5}
 ].map((b,i)=>({...b,id:'b'+i,cost:PRICES[i]}));
 
@@ -337,6 +340,7 @@ async function after(){
   P.streak=turn.gifts?P.streak+1:0;if(P.streak>=EARN.streak){won+=2;P.streak=0}
   if(won){S.stars+=won;purse(1);say(won>1?`Great move! +${won} stars`:'Great move! +1 star');[262,330,392].forEach((f,i)=>tone(f,3,.08,i*.22));await wait(950)}
   if(rule.gift&&P.turns%rule.gift===0&&!met()){const f=G.flat().filter(x=>x.t>=0&&!x.s);if(f.length){const x=f[rnd(f.length)];x.s=true;face(x);tone(294,2,.06)}}
+  if(rule.climb&&P.turns%CLIMB.every===0&&!met()){const n=G.flat().filter(x=>x.z).length;if(n<CLIMB.frozen(P.level))freeze(n+1).forEach(wiggle)}
   if(special()){if(met()){P.done=1;if(!S.won.includes(S.at))S.won.push(S.at);hud();fanfare();gust=1;save();await wait(900);await shine(2);card();return}}
   else while(met()){const extra=rule.ice?0:P.lit-lights();P.level++;hud(true);say('Level '+P.level+'!');fanfare();drawScene();gust=1;await wait(1100);newLevel(extra);
     if(rule.climb){const l=P.level,t=CLIMB.kinds(l)>CLIMB.kinds(l-1)?'A new gem appears!':CLIMB.frozen(l)&&!CLIMB.frozen(l-1)?'Some gems froze!':'';if(t){say(t);await wait(1000)}}
@@ -344,14 +348,17 @@ async function after(){
   if(lost()){card();return}
   if(!move()){if(special())await shuffle();else{P.stuck=1;save();await wait(500);card()}}   // no moves left: a regular game is over, a special board is reshuffled
 }
-function newLevel(extra=0){P.lit=extra;P.moves=rule.moves;P.time=rule.time;P.from=P.score;P.ice=Array(W*H).fill(0);
+// freezes gems until n are frozen, and never the last possible move; returns the new ones
+function freeze(n){const f=G.flat().filter(x=>!x.z&&x.t>=0&&!x.s),got=[];n-=G.flat().filter(x=>x.z).length;
+  while(got.length<n&&f.length){const x=f.splice(rnd(f.length),1)[0];x.z=true;if(move()){face(x);got.push(x)}else x.z=false}
+  return got}
+function newLevel(extra=0){P.lit=extra;P.moves=rule.moves?.(P.level);P.time=rule.time?.(P.level);P.from=P.score;P.ice=Array(W*H).fill(0);
   if(Array.isArray(rule.ice))for(const [r1,r2,c1,c2,n] of rule.ice)for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)P.ice[id(r,c)]=n;
   else if(rule.ice)for(let k=Math.min(40,9+P.level*3);k>0;){const i=rnd(W*H);if(!P.ice[i]){P.ice[i]=P.level>4&&k%3===0?2:1;k--}}
-  if(rule.climb){const f=G.flat().filter(x=>!x.z&&x.t>=0&&!x.s);let n=CLIMB.frozen(P.level)-G.flat().filter(x=>x.z).length;
-    while(n>0&&f.length){const x=f.splice(rnd(f.length),1)[0];x.z=true;if(move()){face(x);n--}else x.z=false}}   // never freeze the last move
+  if(rule.climb)freeze(CLIMB.frozen(P.level));
   P.iceN=P.ice.reduce((a,b)=>a+b,0);hud();frost()}
 const frost=()=>$('ice').innerHTML=P.ice.map((n,i)=>n?`<use href="#frost${n>1?2:''}" x="${i%W}" y="${Math.floor(i/W)}" width="1" height="1"/>`:'').join('');
-const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0,0],made:0,streak:0,turns:0,from:0});
+const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0,0],made:0,streak:0,turns:0,from:0,tries:RETRIES,rescues:0});
 function begin(){P=blank();sel=cur=null;deal();newLevel();drawScene();save()}
 const fits=g=>g?.length===H&&g.every(R=>R.length===W&&R.every(([t])=>t>=-1&&t<7));
 function show(at){S.at=at;rule=special()?BOARDS.find(b=>b.id===at):MODES[at];sel=cur=null;
@@ -361,15 +368,17 @@ function show(at){S.at=at;rule=special()?BOARDS.find(b=>b.id===at):MODES[at];sel
 const free=async()=>{while(busy)await new Promise(r=>setTimeout(r,60))};
 async function visit(at){await free();save();ticking=false;show(at);save();if(lost())card();else say(rule.name)}
 const record=()=>{const b=S.best[S.at]||0;if(!special())S.best[S.at]=Math.max(b,P.score);return b};   // saves the high score and returns the one before it
-function card(){const w=special(),n=P.score.toLocaleString('en-US');$('enda').hidden=!!P.stuck;
-  if(!w){const b=record();
+function card(){const w=special(),n=P.score.toLocaleString('en-US');
+  if(!w){const b=record(),cost=RESCUE*(P.rescues+1),can=P.stuck?S.stars>=cost:P.tries>0;
     $('endh').textContent=P.stuck?'No moves left':rule.time?'Out of time':'Out of moves';$('endp').textContent=`You reached level ${P.level} with ${n} points.`+(P.score>b?' That\u2019s your best yet!':` Your best is ${b.toLocaleString('en-US')}.`);
-    $('enda').textContent='Try this level again';$('endb').textContent='New game';
-    $('enda').onclick=async()=>{$('end').close();await free();P.score=P.from;ticking=false;if(!move())deal();newLevel();save()};$('endb').onclick=async()=>{$('end').close();await free();ticking=false;begin()};$('endb').className=P.stuck?'main':''}
-  else{$('endb').className='';$('endh').textContent=rule.name+' complete!';$('endp').textContent=`${n} points. This board is yours to replay any time.`;
+    $('endp').textContent+=P.stuck?(can?` You have ${S.stars} stars, and a reshuffle costs ${cost}.`:` A reshuffle costs ${cost} stars, and you have ${S.stars}.`):can?'':' You have used all your retries.';
+    $('enda').hidden=!can;$('enda').textContent=P.stuck?`Reshuffle for ${cost} stars`:`Try again (${P.tries} left)`;$('endb').textContent='New game';
+    $('enda').onclick=async()=>{$('end').close();await free();if(P.stuck)return rescue(cost);P.tries--;P.score=P.from;ticking=false;if(!move())deal();newLevel();save()};$('endb').onclick=async()=>{$('end').close();await free();ticking=false;begin()};$('endb').className=can?'':'main'}
+  else{$('enda').hidden=false;$('endb').className='';$('endh').textContent=rule.name+' complete!';$('endp').textContent=`${n} points. This board is yours to replay any time.`;
     $('enda').textContent='Back to my game';$('endb').textContent='Play again';$('enda').onclick=()=>{$('end').close();visit(S.mode)};$('endb').onclick=async()=>{$('end').close();await free();begin()}}
   if(!$('end').open)$('end').showModal();save()}
-let ticking=false;setInterval(()=>{if(!rule.time||!ticking||document.hidden||document.querySelector('dialog[open]')||P.time<=0||P.stuck||met())return;P.time=Math.max(0,P.time-.25);status();if(P.time<=0&&!busy)card()},250);
+async function rescue(cost){busy=true;S.stars-=cost;P.rescues++;P.stuck=0;purse();try{await shuffle()}finally{busy=false;save();idle()}}
+let ticking=false;setInterval(()=>{if(!rule.time||!ticking||busy||document.hidden||document.querySelector('dialog[open]')||P.time<=0||P.stuck||met())return;P.time=Math.max(0,P.time-.25);status();if(P.time<=0&&!busy)card()},250);
 async function swap(a,b){
   if(busy||!inside(...b))return;if(P.done||lost())return card();
   const ice=[at(...a),at(...b)].filter(x=>x.z);if(ice.length){pickAt(null);idle();tone(131,.6,.04);ice.forEach(wiggle);return}
@@ -516,97 +525,6 @@ const NOTE=[131,147,165,196,220,262,294,330];
 const chime=(ch,n)=>{for(let i=0;i<Math.min(3,Math.ceil(n/3));i++)tone(NOTE[Math.min(7,ch-1+i*2)],2.8,.11,i*.2)};
 const fanfare=()=>[330,294,262,196,262,196,131].forEach((f,i)=>tone(f,3.4,.11,i*.3));
 
-/* ---------- Music: short melodies, made up as they play, in the manner of French and English hymns of the 12th to 15th centuries ----------
-   None of them is a real hymn. Each has the old form: a phrase that stops away from the home note, the same phrase
-   again closing on it, then an answer that starts higher. The psaltery and the cellos are recordings (samples.js, made by
-   tools/prep-samples.js), with strings modelled here, as in Hollowmere's music.js, until they have loaded or if they cannot. The setting belongs to the device, so it is not part of the save. */
-const music=(()=>{
-const KEY='winter-gems-music';let prefs={on:false,volume:.6};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY))}}catch{}
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}};
-// The medieval modes: the steps of the scale, the home note, and the lowest note of the drone.
-const MODES=[{n:'Dorian',scale:[0,2,3,5,7,9,10],top:62,home:38},{n:'Mixolydian',scale:[0,2,4,5,7,9,10],top:55,home:43},{n:'Aeolian',scale:[0,2,3,5,7,8,10],top:57,home:45},{n:'Lydian',scale:[0,2,4,6,7,9,11],top:53,home:41},{n:'Ionian',scale:[0,2,4,5,7,9,11],top:60,home:36}];
-// Who plays: the first has the melody, and a second holds the first note of each bar.
-const PLAYERS=[['psaltery'],['cello'],['psaltery','cello'],['cello','psaltery']];
-// The rhythms of a bar of three beats. Most tunes use one pattern more than the others.
-const BARS=[[2,1],[1,1,1],[1,2],[1.5,.5,1],[2,.5,.5]];
-const any=a=>a[Math.floor(Math.random()*a.length)],chance=p=>Math.random()<p;
-// Three bars that go from one step of the scale to another by way of a high point, mostly by single steps. Returns [step, beats].
-function phrase(from,peak,to,own){const bars=[own,chance(.6)?own:any(BARS),chance(.5)?own:any(BARS)],B=bars.flatMap(b=>b.map((d,i)=>[d,i===0])),n=B.length,hi=Math.ceil(n*rand(.35,.6)),out=[[from,B[0][0]]];
-  peak=Math.min(peak,from+Math.ceil(hi*1.3),to+Math.ceil((n-1-hi)*1.3));   // no higher than these notes can climb and come down again
-  let p=from,was=0;
-  for(let i=1;i<n;i++){const goal=i<=hi?peak:to,left=(i<=hi?hi:n-1)-i,opts=[];
-    for(const d of[-2,-1,0,1,2]){const q=p+d;if(q<-3||q>8||Math.abs(goal-q)>left*2)continue;
-      let w=[.25,.5,2][Math.abs(d)===1?2:d?1:0];if(Math.abs(was)===2)w*=d===-Math.sign(was)?4:.3;   // a leap is answered by a step back
-      if(d===0&&was===0)w=.01;if(B[i][1]&&[0,2,4].includes((q+7)%7))w*=2.5;if(Math.abs(goal-q)<Math.abs(goal-p))w*=1.8;opts.push([d,w])}
-    if(!opts.length)opts.push([Math.sign(goal-p)||-1,1]);
-    let r=Math.random()*opts.reduce((a,o)=>a+o[1],0),d=opts.at(-1)[0];for(const o of opts)if((r-=o[1])<=0){d=o[0];break}
-    p+=d;was=d;out.push([p,B[i][0]])}
-  return out}
-// A whole melody: [note, beats, first in its bar?, first in its phrase?]
-function compose(mode){const own=any(BARS),open=any([1,4,-1]),a=phrase(any([0,0,2,4]),any([4,5,6]),any([2,3]),own),b=phrase(any([4,5,7]),any([7,7,8]),any([2,3]),own);
-  const shut=chance(.5)?[[1,2],[-1,1],[0,3]]:[[1,2],[1,1],[0,3]],stop=[[open+1,2],[open+1,1],[open,3]],parts=[[...a,...stop],[...a,...shut]];
-  if(chance(.75))parts.push([...b,...stop],[...b,...shut]);if(chance(.4))parts.push([...a,...shut]);
-  return parts.flatMap(p=>{let at=0;return p.map(([k,d],i)=>{const x=[mode.top+mode.scale[(k+7)%7]+12*Math.floor(k/7),d,at%3===0,i===0];at+=d;return x})})}
-let ctx=null,main,dry,wet,out=null,timer=null,next=0,queue=[],mode=null,who=null,strings=new Map();
-const hz=m=>440*2**((m-69)/12),rand=(a,b)=>a+Math.random()*(b-a),level=()=>1.5*prefs.volume**2;
-function setUp(c){ctx=c;strings=new Map();main=ctx.createGain();main.gain.value=level();const lim=ctx.createDynamicsCompressor();main.connect(lim).connect(ctx.destination);
-  dry=ctx.createGain();dry.gain.value=.75;dry.connect(main);
-  const n=Math.round(ctx.sampleRate*3.2),b=ctx.createBuffer(2,n,ctx.sampleRate);   // a stone church: noise that dies away, different in each ear
-  for(let k=0;k<2;k++){const d=b.getChannelData(k);let low=0;for(let i=0;i<n;i++){low=low*.6+(Math.random()*2-1)*.4;d[i]=low*(1-i/n)**3}}
-  const verb=ctx.createConvolver();verb.buffer=b;wet=ctx.createGain();wet.gain.value=.5;wet.connect(verb).connect(main)}
-function newOut(){queue=[];out=ctx.createGain();out.connect(dry);out.connect(wet)}
-function env(t,d,v,up,down){const g=ctx.createGain();up=Math.min(up,d/3);down=Math.min(down,d/2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+d-down);g.gain.linearRampToValueAtTime(0,t+d);g.connect(out);return g}
-// a bowed string: two slightly mistuned sawtooth waves through resonances of [frequency, sharpness, strength]
-function bow(m,t,d,g,peaks,spread,wobble){const ins=peaks.map(([f,q,a])=>{const p=ctx.createBiquadFilter(),x=ctx.createGain();p.type='bandpass';p.frequency.value=f;p.Q.value=q;x.gain.value=a;p.connect(x).connect(g);return p});
-  for(const k of[-1,1]){const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=k*rand(spread/2,spread);ins.forEach(i=>o.connect(i));
-    if(wobble&&d>.5){const w=ctx.createOscillator(),x=ctx.createGain();w.frequency.value=rand(4.6,5.4);x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(wobble,t+Math.min(.8,d));w.connect(x).connect(o.detune);w.start(t);w.stop(t+d+.1)}
-    o.start(t);o.stop(t+d+.1)}}
-const CELLO=[[150,1.1,1],[330,1.6,.9],[700,2,.5],[1500,2.2,.2]];
-// one plucked wire string, made once for each note (Karplus-Strong)
-function wire(m){if(strings.has(m))return strings.get(m);const sr=22050,f=hz(m),p=Math.max(2,Math.floor(sr/f-.5)),n=sr*3,b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);let soft=0,peak=0;
-  for(let i=0;i<p;i++){soft=soft*.35+(Math.random()*2-1)*.65;d[i]=soft}for(let i=p;i<n;i++)d[i]=.4988*(d[i-p]+(i>p?d[i-p-1]:0));
-  for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]=d[i]/(peak||1)*Math.min(1,(n-i)/5000);
-  const r={b,rate:f*(p+.5)/sr};strings.set(m,r);return r}
-// The recordings, once decoded: {psaltery:[{key,buf}],cello:[...]}. A note uses the nearest one, played a little faster or slower.
-let bank=null,loading=null,loaded=false;
-const load=()=>loading??=(async()=>{if(!window.WINTER_SAMPLES)await new Promise(r=>{const s=document.createElement('script');s.src='samples.js';s.onload=s.onerror=r;document.head.append(s)});
-  const from=window.WINTER_SAMPLES;if(!from)return;const got={},dec=new OfflineAudioContext(1,1,44100);
-  for(const [set,rows] of Object.entries(from)){got[set]=[];for(const [key,b64] of rows)got[set].push({key,buf:await dec.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)})}
-  bank=got})().catch(()=>{}).then(()=>{loaded=true});   // the music waits for this, and plays the modelled strings if it fails
-function recorded(set,m,t,g){const x=bank[set].reduce((a,b)=>Math.abs(b.key-m)<Math.abs(a.key-m)?b:a),s=ctx.createBufferSource();s.buffer=x.buf;s.playbackRate.value=2**((m-x.key)/12);s.connect(g);s.start(t);return s}
-function pluck(m,t,v){while(m<67)m+=12;if(bank){const g=ctx.createGain();g.gain.value=v*rand(.85,1);g.connect(out);recorded('psaltery',m,t+rand(0,.015),g);return}
-  const {b,rate}=wire(m),src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;src.playbackRate.value=rate;f.type='lowpass';f.frequency.value=3000;g.gain.value=v*rand(.85,1);src.connect(f).connect(g).connect(out);src.start(t+rand(0,.015))}
-const PLAY={
-  psaltery:(m,t,d,v,up)=>{pluck(m+up,t,.42*v);if(d>1.1)pluck(m+up,t+d*.66,.15*v)},   // a long note is struck again, softly
-  cello:(m,t,d,v)=>bank?recorded('cello',m-12,t,env(t,d*1.06,.5*v,.05,.16)).stop(t+d*1.06+.1):bow(m-12,t,d*1.04,env(t,d*1.04,.19*v,.09,.12),CELLO,4,6)};
-const drone=(home,t,d,peaks,v)=>[[0,.075],[7,.045],[12,.03]].forEach(([up,a])=>bow(home+up,t,d,env(t,d,a*v,1.4,2),peaks,5,0));
-// notes wait here and are made about two seconds before they sound, so that a phone never works on a whole tune at once
-const later=(t,f)=>queue.push([t,f]),flush=until=>{const due=queue.filter(q=>q[0]<=until);queue=queue.filter(q=>q[0]>until);due.forEach(q=>q[1]())};
-// One melody over its drone. The next one has another mode and other players.
-function play(t){mode=any(MODES.filter(m=>m!==mode));who=any(PLAYERS.filter(w=>w!==who));return perform(compose(mode),mode,who,t)}
-function perform(notes,{home,top},[lead,low],t){const up=top<59?24:12;   // the psaltery is a high instrument
-  const beat=rand(.4,.56),dur=notes.reduce((n,x)=>n+x[1],0)*beat,from=t;
-  later(from,()=>drone(home,from,dur+4.5,CELLO,.8));t+=1.6;
-  for(const [m,b,bar,first] of notes){const s=t,d=b*beat,grace=b>=2&&chance(.12);
-    later(s,()=>{if(grace){PLAY[lead](m+2,s,.1,.6,up);PLAY[lead](m,s+.1,d-.1,.95,up)}else PLAY[lead](m,s,d,b<1?.88:1,up);   // now and then a small ornament from above
-      if(low&&bar)PLAY[low](m,s,3*beat,low==='psaltery'?.6:.45,up);
-      if(first&&lead==='cello')[12,19,24].forEach((up,k)=>pluck(home+up,s+k*.09,.12))});   // a soft chord opens each phrase
-    t+=d}
-  return t+rand(3,7)}
-function tick(){if(!ctx||ctx.state!=='running')return;if(!out)newOut();if(next<ctx.currentTime+1.5&&loaded)next=play(Math.max(next,ctx.currentTime+.2));flush(ctx.currentTime+2)}
-function start(){load();try{if(!ctx)setUp(new AudioContext());ctx.resume().catch(()=>{});main.gain.cancelScheduledValues(ctx.currentTime);main.gain.setTargetAtTime(level(),ctx.currentTime,.3);if(!timer)timer=setInterval(tick,250)}catch{}}
-function stop(){clearInterval(timer);timer=null;if(!ctx)return;main.gain.setTargetAtTime(0,ctx.currentTime,.2);setTimeout(()=>{if(!timer)ctx.suspend().catch(()=>{})},1200)}
-document.addEventListener('pointerdown',()=>{if(prefs.on&&(!timer||ctx?.state!=='running'))start()},true);   // a browser starts sound only after a tap
-document.addEventListener('visibilitychange',()=>{if(prefs.on)document.hidden?stop():ctx&&start()});
-return{MODES,PLAYERS,compose,prefs:()=>({...prefs}),
-  set(on){prefs.on=on;keep();on?start():stop()},
-  volume(v){prefs.volume=Math.max(0,Math.min(1,v));keep();if(ctx&&timer)main.gain.setTargetAtTime(level(),ctx.currentTime,.1)},
-  ready:()=>load().then(()=>bank&&Object.fromEntries(Object.entries(bank).map(([k,v])=>[k,v.length]))),
-  // one melody without a speaker, to check how loud it is (tests/smoke.js)
-  async render(m,w,seconds){await load();const was=[ctx,main,dry,wet,out,queue,strings],off=new OfflineAudioContext(2,44100*seconds,44100);setUp(off);main.gain.value=1.5*.36;newOut();perform(compose(MODES[m]),MODES[m],PLAYERS[w],.1);flush(seconds);
-    const b=await off.startRendering();[ctx,main,dry,wet,out,queue,strings]=was;return b}}})();
-window.winterMusic=music;
-
 /* ---------- Sparkles over the board ---------- */
 const fx=$('fx'),fc=fx.getContext('2d');let bits=[],beams=[];
 const burst=(r,c,t)=>{if(calm)return;for(let i=0;i<5&&bits.length<260;i++){const a=Math.random()*6.28,v=1+Math.random()*2.6;bits.push({x:c+.5,y:r+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:i%2?'#fff':t<0?'#fff':BC[t],s:.05+Math.random()*.07})}};
@@ -651,7 +569,7 @@ function paint(t,dt){sx.clearRect(0,0,innerWidth,innerHeight);sx.fillStyle='#fff
   fc.clearRect(0,0,W,H);
   beams=beams.filter(b=>(b[2]-=dt*3)>0);for(const [r,c,l] of beams){fc.globalAlpha=l*.8;fc.fillStyle='#e6f6ff';const k=.32*l;fc.fillRect(0,r+.5-k/2,W,k);fc.fillRect(c+.5-k/2,0,k,H)}
   bits=bits.filter(b=>(b.l-=dt*1.8)>0);for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=4*dt;fc.globalAlpha=b.l;fc.fillStyle=b.c;fc.beginPath();fc.arc(b.x,b.y,b.s*b.l+.01,0,6.3);fc.fill()}fc.globalAlpha=1}
-const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;paint(t/1000,dt);requestAnimationFrame(loop)};
+const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(!document.querySelector('dialog[open]'))paint(t/1000,dt);requestAnimationFrame(loop)};
 
 /* ---------- Start ---------- */
 const start=d=>{let o=d;if(!o?.games&&!o?.g)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}

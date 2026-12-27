@@ -27,7 +27,7 @@ async function check(type, name, viewport) {
       localStorage.setItem('winter-gems-1', JSON.stringify(S)); }, at); await page.reload(); await page.waitForTimeout(1500); };
     const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('winter-gems-1')));
     await load('relaxed'); assert.equal(await page.locator('#endh').innerText(), 'No moves left');
-    assert.match(await page.locator('#endp').innerText(), /4,321 points.*best yet/); assert(!await page.locator('#enda').isVisible(), 'the level cannot be retried');
+    assert.match(await page.locator('#endp').innerText(), /4,321 points.*best yet/); assert(!await page.locator('#enda').isVisible(), 'no stars for a reshuffle');
     assert.equal((await saved()).best.relaxed, 4321); await page.screenshot({ path: path.join(shots, name + '-end.png') });
     await page.reload(); await page.waitForTimeout(1000); assert(await page.locator('#end').isVisible(), 'the game is still over after a reload');
     await page.locator('#endb').click(); await page.waitForTimeout(500);
@@ -54,6 +54,18 @@ async function check(type, name, viewport) {
     const climb = (await saved()).games.climb; assert(climb.level >= 10, 'Climb goes up a level'); assert(climb.g.flat().some((x) => x[2]), 'Climb freezes gems');
     await setup('climb', [[1, 1, [6, 0, 0]], [2, 4, [6, 1, 0]], [3, 2, [-1, 0, 0]], [4, 5, [6, 0, 1]], [6, 1, [1, 0, 1]], [6, 4, [1, 0, 1]], [5, 3, [3, 0, 1]], [5, 6, [2, 0, 1]], [7, 0, [3, 0, 1]], [0, 2, [2, 1, 1]]], { level: 12 });
     await page.waitForTimeout(1000); await page.screenshot({ path: path.join(shots, name + '-climb.png') });
+    // a reshuffle for stars, retries, levels that get harder, and a clock that waits for animations
+    const edit = async (f) => { await page.evaluate((f) => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); eval(f); localStorage.setItem('winter-gems-1', JSON.stringify(S)); }, f); await page.reload(); await page.waitForTimeout(1200); };
+    await setup('relaxed', [], { score: 50, rescues: 0 }); await edit('S.stars = 35; S.games.relaxed.stuck = 1');
+    assert.match(await page.locator('#enda').innerText(), /10 stars/); await page.screenshot({ path: path.join(shots, name + '-rescue.png') }); await page.locator('#enda').click(); await page.waitForTimeout(1200);
+    let g = await saved(); assert.equal(g.stars, 25); assert.equal(g.games.relaxed.stuck, 0); assert.equal(await score(), 50, 'a reshuffle continues the game'); assert(!await page.locator('#end').isVisible());
+    await edit('S.games.relaxed.stuck = 1'); assert.match(await page.locator('#enda').innerText(), /20 stars/, 'the next one costs more');
+    await setup('moves', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { moves: 0, tries: 1, level: 12, from: 0 }); assert.match(await page.locator('#enda').innerText(), /1 left/);
+    await page.locator('#enda').click(); await page.waitForTimeout(500); g = await saved(); assert.equal(g.games.moves.tries, 0); assert.equal(g.games.moves.moves, 18, 'level 12 allows 18 moves');
+    await edit('S.games.moves.moves = 0'); assert(!await page.locator('#enda').isVisible(), 'no retries left'); assert.match(await page.locator('#endp').innerText(), /used all your retries/);
+    await setup('timed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { time: 60, moves: 0 }); await swap([3, 2], [3, 3]); await page.waitForTimeout(150); const clock = (await page.locator('#level').innerText());
+    await page.waitForTimeout(350); assert.equal(await page.locator('#level').innerText(), clock, 'the clock waits'); await settled();
+    await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 12, turns: 3 }); await swap([3, 2], [3, 3]); await settled(); assert.equal((await saved()).games.climb.g.flat().filter((x) => x[2]).length, 1, 'another gem freezes on the fourth move');
     // high scores, version, reset and its undo
     await setup('timed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { score: 777, time: 90 });
     await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.best.moves = 5555; S.stars = 9; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
