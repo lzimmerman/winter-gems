@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Winter gems</title>
-<meta name="version" content="1.4.0">
+<meta name="version" content="1.4.1">
 <meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, timed, climbing and ice-breaking modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
@@ -48,6 +48,12 @@ h1{margin:0;font-size:clamp(28px,8cqw,42px);line-height:1;font-weight:700;text-s
 #cap{position:absolute;left:-7px;top:-17px;width:calc(100% + 14px);height:36px;overflow:visible}
 #bulbs{display:block;width:100%;height:46px;padding-top:12px;overflow:visible;position:relative}
 #bulbs .b{transition:fill .3s}
+/* a finished goal: two waves of light run along the string before it resets */
+#bulbs .halo{transform-box:fill-box;transform-origin:center}
+#bulbs.gleam .halo{animation:halo .5s calc(var(--i)*55ms) 2 ease-in-out}
+#bulbs.gleam .b{animation:gleam .5s calc(var(--i)*55ms) 2 ease-in-out}
+@keyframes halo{50%{opacity:.95;transform:scale(1.55)}}
+@keyframes gleam{50%{fill:#fffbe6}}
 #board{position:relative;width:var(--w);aspect-ratio:7/8;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:var(--well);box-shadow:0 0 0 3px #4a0a18,inset 0 5px 0 #0a1a3b}
 #tiles{position:absolute;inset:0;width:100%;height:100%}
 .gem{position:absolute;left:0;top:0;width:14.2857%;height:12.5%;transition:transform .2s cubic-bezier(.3,.1,.4,1)}
@@ -341,8 +347,8 @@ async function after(){
   if(won){S.stars+=won;purse(1);say(won>1?`Great move! +${won} stars`:'Great move! +1 star');[262,330,392].forEach((f,i)=>tone(f,3,.08,i*.22));await wait(950)}
   if(rule.gift&&P.turns%rule.gift===0&&!met()){const f=G.flat().filter(x=>x.t>=0&&!x.s);if(f.length){const x=f[rnd(f.length)];x.s=true;face(x);tone(294,2,.06)}}
   if(rule.climb&&P.turns%CLIMB.every===0&&!met()){const n=G.flat().filter(x=>x.z).length;if(n<CLIMB.frozen(P.level))freeze(n+1).forEach(wiggle)}
-  if(special()){if(met()){P.done=1;if(!S.won.includes(S.at))S.won.push(S.at);hud();fanfare();gust=1;save();await wait(900);await shine(2);card();return}}
-  else while(met()){const extra=rule.ice?0:P.lit-lights();P.level++;hud(true);say('Level '+P.level+'!');fanfare();drawScene();gust=1;await wait(1100);newLevel(extra);
+  if(special()){if(met()){P.done=1;if(!S.won.includes(S.at))S.won.push(S.at);hud(true);fanfare();gust=1;save();await wait(1700);await shine(2);card();return}}
+  else while(met()){const extra=rule.ice?0:P.lit-lights();P.level++;hud(true);say('Level '+P.level+'!');fanfare();drawScene();gust=1;await wait(1700);newLevel(extra);
     if(rule.climb){const l=P.level,t=CLIMB.kinds(l)>CLIMB.kinds(l-1)?'A new gem appears!':CLIMB.frozen(l)&&!CLIMB.frozen(l-1)?'Some gems froze!':'';if(t){say(t);await wait(1000)}}
     await shine(1)}
   if(lost()){card();return}
@@ -497,11 +503,12 @@ const BC=['#ff5a62','#ffd23f','#4fdc8b','#5cc8ff','#c18bff','#ffffff','#ff8fd0']
 function status(){const [d,n]=goal(),L=$('level');
   if(rule.collect)L.innerHTML=Object.entries(rule.collect).map(([t,k])=>`<span><svg viewBox="0 0 100 100"><use href="${pic(t)}"/></svg>${Math.max(0,k-P.got[t])}</span>`).join('');
   else L.textContent=special()?`${rule.name}: ${Math.min(d,n)} of ${n}`:'Level '+P.level+(rule.moves?` \u00b7 ${P.moves} ${P.moves===1?'move':'moves'} left`:rule.time?` \u00b7 ${Math.floor(Math.ceil(P.time)/60)}:${String(Math.ceil(P.time)%60).padStart(2,'0')}`:rule.ice?` \u00b7 ${n-d} ice left`:'')}
-function hud(full){$('score').textContent=P.score.toLocaleString('en-US');status();
+// full: the goal was just met, so every bulb is lit and gleams
+function hud(full){$('bulbs').classList.toggle('gleam',!!full);$('score').textContent=P.score.toLocaleString('en-US');status();
   const [gd,gn]=goal(),on=full?12:Math.min(12,Math.floor(gd/gn*12)),y=x=>8+7*Math.sin(((x-15)%110)/110*Math.PI);
   let d='M0 8';for(let x=5;x<=360;x+=5)d+=`L${x} ${y((x+110)).toFixed(1)}`;
   $('bulbs').innerHTML=`<path d="${d}" fill="none" stroke="#3f0712" stroke-width="2"/>`+Array.from({length:12},(_,i)=>{const x=15+i*30,k=i<on,Y=y(x+110);
-    return(k?`<circle cx="${x}" cy="${Y+8}" r="12" fill="${BC[i%6]}" opacity=".35"/>`:'')+`<rect x="${x-3}" y="${Y-1}" width="6" height="5" rx="1" fill="#3f0712"/><ellipse class="b" cx="${x}" cy="${Y+9}" rx="5" ry="7" fill="${k?BC[i%6]:'#5a0e1d'}"/>`+(k?`<ellipse cx="${x-1.5}" cy="${Y+6}" rx="1.4" ry="2.2" fill="#fff" opacity=".9"/>`:'')}).join('');
+    return`<g style="--i:${i}">`+(k?`<circle class="halo" cx="${x}" cy="${Y+8}" r="12" fill="${BC[i%6]}" opacity=".35"/>`:'')+`<rect x="${x-3}" y="${Y-1}" width="6" height="5" rx="1" fill="#3f0712"/><ellipse class="b" cx="${x}" cy="${Y+9}" rx="5" ry="7" fill="${k?BC[i%6]:'#5a0e1d'}"/>`+(k?`<ellipse cx="${x-1.5}" cy="${Y+6}" rx="1.4" ry="2.2" fill="#fff" opacity=".9"/>`:'')+'</g>'}).join('');
   $('bulbs').setAttribute('aria-label',`Level progress: ${on} of 12 lights`)}
 const say=t=>{const m=$('msg');m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')};
 

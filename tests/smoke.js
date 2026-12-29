@@ -50,7 +50,9 @@ async function check(type, name, viewport) {
     await setup('relaxed', [[3, 2, [-1, 0, 0]], [3, 3, [3, 0, 1]], [0, 0, [0, 0, 1]]]); await swap([3, 2], [3, 3]); await page.waitForTimeout(800);
     assert.equal(await score(), 0, 'a frozen gem cannot be swapped');
     await setup('relaxed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 1]]]); assert(await page.locator('#end').isVisible(), 'a frozen gem is not a move');
-    await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 9, lit: 139 }); await swap([3, 2], [3, 3]); await settled();
+    await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 9, lit: 139 }); await swap([3, 2], [3, 3]);
+    await page.waitForSelector('#bulbs.gleam .halo >> nth=11'); await page.waitForTimeout(450); if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${page.viewportSize().width}.png` });
+    await settled(); assert.equal(await page.locator('#bulbs.gleam').count(), 0, 'the lights reset after they gleam');
     const climb = (await saved()).games.climb; assert(climb.level >= 10, 'Climb goes up a level'); assert(climb.g.flat().some((x) => x[2]), 'Climb freezes gems');
     await setup('climb', [[1, 1, [6, 0, 0]], [2, 4, [6, 1, 0]], [3, 2, [-1, 0, 0]], [4, 5, [6, 0, 1]], [6, 1, [1, 0, 1]], [6, 4, [1, 0, 1]], [5, 3, [3, 0, 1]], [5, 6, [2, 0, 1]], [7, 0, [3, 0, 1]], [0, 2, [2, 1, 1]]], { level: 12 });
     await page.waitForTimeout(1000); await page.screenshot({ path: path.join(shots, name + '-climb.png') });
