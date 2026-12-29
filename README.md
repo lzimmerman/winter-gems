@@ -37,6 +37,10 @@ Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`,
 
 Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound settings are in `winter-gems-music` and `winter-gems-effects`. When changing the save format, keep old saves loading (see `start`).
 
+## Home screen icon
+
+`tools/make-icons.js` (Node 24) draws the icons in `icons/` from the game's own ice gem; run it again after changing that gem. `manifest.webmanifest` names the app and its icons. On an iPhone, the home screen app has its own save, separate from Safari's.
+
 ## Music
 
 The page composes the music itself. Music and sound effects are off until the player turns them on in Settings, under Sound.
@@ -52,6 +56,6 @@ the copy of Playwright in the parent workspace.
 
 ## Publishing
 
-`./publish.sh` runs the test and copies `index.html` to a private Cloudflare Worker, behind Cloudflare Access. It refuses to
+`./publish.sh` runs the test and copies the game to a private Cloudflare Worker, behind Cloudflare Access. It refuses to
 publish if the site does not ask for the Access login, or if the version has not gone up. The version is in the `version` meta tag
 at the top of `index.html`. The site's address is in `.site`, which is not in git. A player gets a new version by reloading the page.
