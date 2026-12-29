@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Winter gems</title>
-<meta name="version" content="1.6.1">
+<meta name="version" content="1.6.2">
 <meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, climbing, ice-breaking and storm modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c2150">
@@ -78,13 +78,13 @@ h1{margin:0;font-size:clamp(28px,8cqw,42px);line-height:1;font-weight:700;text-s
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 #ice{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;font-size:clamp(30px,10cqw,48px);line-height:1.05;font-weight:700;text-shadow:0 3px 0 #17356b,0 0 18px #17356b,0 0 6px #17356b;opacity:0;padding:16px}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;font-size:clamp(30px,10cqw,48px);line-height:1.05;font-weight:700;text-shadow:2px 0 #17356b,-2px 0 #17356b,0 2px #17356b,0 -2px #17356b,1.4px 1.4px #17356b,-1.4px 1.4px #17356b,1.4px -1.4px #17356b,-1.4px -1.4px #17356b,0 4px 0 #17356b,0 0 10px #17356b;opacity:0;padding:16px}
 #msg.on{animation:say 1.3s ease-out}
 #msg.hold{opacity:1}
 @media (prefers-reduced-motion:reduce){#msg.on{opacity:1}}
 /* a muted board means that play is paused; the gems a message is about stay in color */
 .gem svg,#tiles,#ice{transition:filter .18s}
-.hush .gem:not(.lit) svg,.hush #tiles,.hush #ice{filter:saturate(.38) brightness(.84)}
+.hush .gem:not(.lit) svg,.hush #ice{filter:saturate(.4) brightness(.9)}.hush #tiles{filter:saturate(.55) brightness(1.55)}
 @keyframes say{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.06)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20px)}}
 nav{display:flex;gap:10px;padding-top:22px}
 /* Blizzard: embers and the powers they buy, between the board and the buttons */
@@ -99,7 +99,7 @@ main.storm{--w:min(100cqw - 48px,(100cqh - 312px)*.875,540px);padding-top:max(8p
 #gain{position:absolute;left:4px;top:100%;margin-top:-6px;white-space:nowrap;color:#ffe27a;font-weight:700;text-shadow:0 1px 2px #0a1c44,0 0 6px #0a1c44;opacity:0;pointer-events:none;z-index:1}#gain.on{animation:say 1.8s ease-out}
 #warn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#warn g{animation:glow .6s infinite alternate}
 #tip{position:absolute;left:0;right:0;top:1px;height:18px;line-height:18px;text-align:center;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 2px #0a1c44,0 0 5px #0a1c44,0 0 5px #0a1c44;pointer-events:none}
-.storm #level.held{color:#9fdcff;animation:none}.storm #level.held::after{content:"";flex:none;width:9px;height:12px;border:solid;border-width:0 3px}
+.storm #level.held{color:#9fdcff;animation:none}.storm #level.held::after{content:"";flex:none;width:3px;height:9px;margin-left:-3px;border:solid;border-width:0 3px}
 #board.aim{box-shadow:0 0 0 4px #ffe27a,inset 0 5px 0 #0a1a3b}
 nav button{flex:1;min-height:48px;border:0;border-radius:16px;background:var(--snow);color:#17356b;font-weight:600;box-shadow:0 4px 0 #9dbbe0;white-space:nowrap;padding:0 8px}
 nav .ic{flex:0 0 52px;display:grid;place-items:center;padding:0;font-size:26px;font-weight:700}nav .ic svg{width:26px;height:26px}
