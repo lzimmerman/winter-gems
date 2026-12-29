@@ -84,6 +84,9 @@ async function check(type, name, viewport) {
     await setup('blizzard', pair, { ...wide, level: 6, wind: 4 }); await swap([3, 2], [3, 3]); await page.waitForSelector('#board.hush .gem.lit'); await page.waitForTimeout(250); await page.screenshot({ path: path.join(shots, name + '-warning.png') });
     await page.waitForTimeout(500); assert(await page.evaluate(() => document.getElementById('level').classList.contains('held')), 'the clock is marked as stopped'); await settled();
     g = await B(); assert(g.storm > 0, 'a warning comes first'); assert.equal(await page.locator('#board.hush').count(), 0, 'the color returns'); assert.equal(g.storm === 2 ? g.g.flat().filter((x) => x[2] === 2).length : await page.locator('#warn g').count(), g.storm === 2 ? 3 : 1, 'the threat is marked');
+    assert.equal(g.warned, g.storm, 'the game remembers which warning it gave');
+    await setup('blizzard', pair, { ...wide, level: 6, wind: 4, warned: 3 }); await swap([3, 2], [3, 3]); await page.waitForFunction(() => /is coming/.test(document.getElementById('tip').textContent)); await page.waitForTimeout(100);
+    assert.equal(await page.locator('#board.hush').count(), 0, 'later warnings do not stop play'); assert.equal(await page.locator('#warn g, #gems [href="#nip"]').count() > 0, true, 'but they are marked'); await page.screenshot({ path: path.join(shots, name + '-later.png') });
     // a tap skips a pause, and does not pick a gem
     await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 4, lit: 89 }); await swap([3, 2], [3, 3]); await page.waitForSelector('#board.hush'); const first = await page.locator('#msg').innerText(); await page.mouse.click(...at(4, 4)); await page.waitForTimeout(250);
     assert.match(first, /star/); assert.notEqual(await page.locator('#msg').innerText(), first, 'a tap skips to what is next'); assert.equal(await page.locator('.gem.sel').count(), 0, 'the tap only skips'); await settled();
