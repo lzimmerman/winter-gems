@@ -45,5 +45,5 @@ test and publish.
 - **The smoke test takes several minutes.** It runs with Reduce Motion on, which shortens most waits but not `pause()`.
 - **Blizzard's board is in a different place** from the other modes' boards, so a test that clicks must measure it again
   (`setup` in `tests/smoke.js` does).
-- **Noobbot** has an adapter for this game, `adapters/winter.js`, with `blizzard`, `power` and `storm` goals. Its update
-  for snowdrifts is committed there but not pushed.
+- **Noobbot** has an adapter for this game, `adapters/winter.js`, with `blizzard`, `power` and `storm` goals. It is
+  pushed on noobbot's `hollowmere-2.10` branch, not on main.
