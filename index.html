@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Winter gems</title>
 <meta name="version" content="1.5.0">
-<meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, timed, climbing and ice-breaking modes.">
+<meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, climbing and ice-breaking modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c2150">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
@@ -100,7 +100,9 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 .pick input:checked{border:8px solid #a02032}
 .pick b,.bd b{display:block;font-weight:600}
 .hs{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:2px solid #d3e4f6}.hs small{display:block;font-size:14px}.hs>b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-#sounds{border-radius:14px;background:#e4edf7;padding:0 14px}#sounds[open]{padding-bottom:12px}#sounds summary{margin:0 -14px;padding:0 14px;border-radius:14px;outline-offset:-3px;display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:18px;font-weight:600;cursor:pointer;list-style:none}#sounds summary::-webkit-details-marker{display:none}#sounds summary::after{content:"";width:9px;height:9px;margin-right:4px;border:solid #17356b;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}#sounds[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.fold{margin-top:10px}.fold small{display:block;font-size:14px;font-weight:500;line-height:1.2}.fold[open]>:last-child{margin-bottom:0}.fold{border-radius:14px;background:#e4edf7;padding:0 14px}.fold[open]{padding-bottom:12px}.fold summary{margin:0 -14px;padding:0 14px;border-radius:14px;outline-offset:-3px;display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:18px;font-weight:600;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold summary::after{content:"";width:9px;height:9px;margin-right:4px;border:solid #17356b;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}.fold[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+#code{display:block;width:100%;height:76px;margin:0 0 10px;padding:10px;border:2px solid #5d7fb3;border-radius:12px;background:#fff;color:#17356b;font:500 16px/1.3 ui-monospace,Menlo,monospace;resize:none}
+#code::placeholder{color:#4d6690;opacity:1}.fold button{width:100%;margin-bottom:10px}#saved{font-weight:600}#saved:empty{display:none}
 .vol{display:block;font-weight:600}.vol input{display:block;width:100%;height:36px;margin:0;accent-color:#a02032;color-scheme:light;cursor:pointer}
 .sw{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:600;cursor:pointer}
 .sw input{appearance:none;width:56px;height:32px;margin:0;border-radius:16px;background:#8ba3c7;position:relative;cursor:pointer}
@@ -152,14 +154,20 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <div class="go"><button data-x class="main">Got it</button></div></dialog>
 <dialog id="best" aria-label="High scores"><h2>High scores</h2><div id="bestl"></div><div class="go"><button data-x class="main">Close</button></div></dialog>
 <dialog id="setd" aria-label="Settings"><h2>Settings</h2>
-<details id="sounds"><summary>Sound</summary>
+<details class="fold" id="sounds" style="margin-top:0"><summary>Sound</summary>
 <label class="sw">Sound effects<input type="checkbox" id="sound" role="switch"></label>
 <label class="vol">Sound effects volume<input type="range" id="soundvol" min="0" max="100" step="5"></label>
 <label class="sw">Music<input type="checkbox" id="musicon" role="switch"></label>
 <label class="vol">Music volume<input type="range" id="musicvol" min="0" max="100" step="5"></label>
 <p style="font-size:14px;margin:8px 0 0">The psaltery and cellos are recordings from the Versilian Community Sample Library and VSCO 2 Community Edition.</p></details>
-<h3>Mode</h3><div id="modes"></div><p style="margin:10px 0 0">Each mode keeps its own game, so you can switch and come back.</p>
-<h3>Progress</h3><p>This clears your games, stars, special boards, constellations and high scores.</p><button id="wipe" style="width:100%">Reset all progress</button><button id="unwipe" style="width:100%;margin-top:10px" hidden>Bring back my earlier progress</button>
+<details class="fold" id="modef"><summary><span>Game mode<small id="moden"></small></span></summary>
+<div id="modes"></div><p style="margin:10px 0 0">Each mode keeps its own game, so you can switch and come back.</p></details>
+<details class="fold" id="progress"><summary>Save and restore</summary>
+<p>Copy your progress to move it to another phone or browser, or to the home screen app. Then open this section there, paste it in the box and restore it.</p>
+<button id="copy">Copy my progress</button><p id="saved" role="status"></p>
+<textarea id="code" aria-label="Copied progress" placeholder="Paste copied progress here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+<button id="paste">Restore from the box</button>
+<p>A reset clears your games, stars, special boards, constellations and high scores.</p><button id="wipe">Reset all progress</button><button id="unwipe" hidden>Bring back my earlier progress</button></details>
 <p id="ver" style="margin:16px 0 0;font-size:14px;text-align:center"></p>
 <div class="go"><button data-x class="main">Done</button></div></dialog>
 <dialog id="con" class="night" tabindex="-1" aria-labelledby="conn"><svg id="cons" viewBox="0 0 360 320" aria-hidden="true"></svg><h2 id="conn" class="late"></h2><div id="cont" class="late"></div><p id="cheer"><span class="late" style="display:block"></span><i></i></p><button data-x class="main">Keep playing</button></dialog>
@@ -249,13 +257,12 @@ const six=k=>[0,1,2,3,4,5].map(i=>k+i), SETS={gems:[...six('g'),'g6'],ornaments:
 const MODES={
   relaxed:{name:'Relaxed',say:'No move limit and no clock. The game ends only when there are no moves left.'},
   moves:{name:'Limited moves',say:'Light every bulb before you run out of moves. Later levels allow fewer, and you have three retries a game.',moves:l=>l<10?20:Math.max(14,20-Math.floor((l-8)/2))},
-  timed:{name:'Timed',say:'Light every bulb before the clock runs out. It pauses while gems fall. Later levels are shorter, and you have three retries a game.',time:l=>Math.max(45,93-3*l)},
   climb:{name:'Climb',say:'Each level is harder: more kinds of gem appear, then frozen ones. The game ends when there are no moves left.',climb:1},
   ice:{name:'Break the ice',say:'Clear the gems under the ice. The game ends only when there are no moves left.',ice:1}
 };
 // Climb: how many kinds of gem a level has, how many frozen gems it starts with, and after how many moves another one freezes
 const CLIMB={every:4,kinds:l=>l<4?5:l<10?6:7,frozen:l=>l<6?0:Math.min(8,2+Math.floor((l-6)/2))};
-// Limited moves and Timed: retries in a game. RESCUE: the stars for a reshuffle when no moves are left; each one in a game costs this much more
+// RETRIES: how many a game of Limited moves has. RESCUE: the stars for a reshuffle when no moves are left; each one in a game costs this much more
 const RETRIES=3,RESCUE=10;
 // set: pieces · kinds: how many different ones · tint: board colors · then one goal (clear, collect, make, ice) and any twist (gift, big, up)
 const BOARDS=[
@@ -437,20 +444,39 @@ $('help').onclick=()=>{$('helpd').showModal();$('helpd').scrollTop=0};
 const sure=(text,yes,then)=>{$('askt').textContent=text;$('yes').textContent=yes;$('yes').onclick=async()=>{$('ask').close();await free();ticking=false;then()};$('ask').showModal()};
 $('fresh').onclick=()=>sure(special()?`Start ${rule.name} over?`:'Start over from level 1? You keep your stars and special boards.','Start over',()=>{record();begin();say('Have fun!')});
 // a reset puts the old progress aside, and bringing it back puts the current progress aside in its place
+const known=()=>{if(!MODES[S.mode])S.mode='relaxed';if(!MODES[S.at]&&!BOARDS.some(b=>b.id===S.at))S.at=S.mode;if(!(S.sky?.n>=0))S.sky={n:0,p:0}};   // a save can name a mode that is gone
 const OLD=KEY+'-old',aside=()=>{try{return localStorage.getItem(OLD)}catch{return null}};
 function replace(o){const now=JSON.stringify(pack());try{localStorage.setItem(OLD,now)}catch{}
-  S={...FRESH(),...o};G=[];show(S.at);purse();glyph();save();$('setd').close();if(lost())card()}
+  S={...FRESH(),...o};known();G=[];show(S.at);purse();glyph();save();$('setd').close();if(lost())card()}
 $('wipe').onclick=()=>sure('Reset all progress? You can bring it back from Settings until you reset again.','Reset',()=>{replace({});say('Have fun!')});
+// copied progress is the save as base64 text; reading it back takes only the fields the game knows, and numbers only as numbers
+const TAG='winter-gems:',N=v=>Number.isFinite(+v)?+v:0,ids=a=>Array.isArray(a)?BOARDS.map(b=>b.id).filter(i=>a.includes(i)):[];
+const encode=()=>TAG+btoa(JSON.stringify(pack()));
+function decode(text){try{
+  const t=text.replace(/\s/g,''),i=t.indexOf(TAG);if(i<0)return null;
+  const o=JSON.parse(atob(t.slice(i+TAG.length)));if(!o.games||typeof o.games!=='object')return null;
+  const out={...FRESH(),at:String(o.at),mode:String(o.mode),stars:Math.max(0,N(o.stars)),owned:ids(o.owned),won:ids(o.won),sky:{n:N(o.sky?.n),p:N(o.sky?.p)}};
+  for(const k of [...Object.keys(MODES),...BOARDS.map(b=>b.id)]){
+    if(o.best?.[k])out.best[k]=N(o.best[k]);
+    const g=o.games[k];if(!g||!fits(g.g))continue;
+    const p=out.games[k]={g:g.g.map(R=>R.map(x=>[0,1,2].map(i=>N(x[i]))))};
+    for(const [f,v] of Object.entries({...blank(),stuck:0,done:0}))if(g[f]!==undefined&&g[f]!==null)p[f]=Array.isArray(v)?(Array.isArray(g[f])?g[f].map(N):v):N(g[f]);
+    p.level=Math.max(1,p.level||1)}
+  return out}catch{return null}}
+$('copy').onclick=async()=>{const t=encode();try{await navigator.clipboard.writeText(t);$('saved').textContent='Copied. Now paste it in the other place.'}
+  catch{$('code').value=t;$('code').focus();$('code').select();$('saved').textContent='Your progress is in the box. Select all of it and copy it.'}};
+$('paste').onclick=()=>{const o=decode($('code').value);if(!o){$('saved').textContent=$('code').value.trim()?'That is not a complete copy of your progress. Try copying it again.':'Paste your copied progress in the box first.';return}
+  sure(`Restore this progress? It has ${o.stars} ${o.stars===1?'star':'stars'} and ${o.owned.length} special ${o.owned.length===1?'board':'boards'}. What you have here now will be put aside.`,'Restore',()=>{replace(o);say('Welcome back!')})};
 $('unwipe').onclick=()=>sure('Bring back your earlier progress? What you have now will be put aside instead.','Bring it back',()=>{const o=JSON.parse(aside());if(o?.games)replace(o)});
 const num=n=>n.toLocaleString('en-US'),bestOf=k=>Math.max(S.best[k]||0,S.games[k]?.score||0);   // a game in progress can already be the best one
 $('scoreb').onclick=()=>{pack();$('bestl').innerHTML=Object.entries(MODES).map(([k,m])=>{const g=S.games[k];return`<div class="hs"><span><strong style="font-weight:600">${m.name}</strong><small>${g?`Current game: ${num(g.score)}, level ${g.level}`:'Not played yet'}</small></span><b>${bestOf(k)?num(bestOf(k)):'\u2013'}</b></div>`}).join('');$('best').showModal()};
 $('sound').onchange=e=>{fxs.on=e.target.checked;keepFx();if(fxs.on)tone(196)};
 $('soundvol').oninput=e=>{fxs.volume=e.target.value/100;keepFx()};$('soundvol').onchange=()=>tone(196);
 $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<label class="pick"><input type="radio" name="mode" id="m-${k}" value="${k}"><span><b>${m.name}</b>${m.say}</span></label>`).join('');
-$('modes').onchange=e=>{S.mode=e.target.value;visit(S.mode)};
+$('modes').onchange=e=>{S.mode=e.target.value;$('moden').textContent=MODES[S.mode].name;visit(S.mode)};
 $('ver').textContent='Winter gems, version '+document.querySelector('meta[name=version]').content;
 $('musicon').onchange=e=>{music.set(e.target.checked)};$('musicvol').oninput=e=>music.volume(e.target.value/100);
-$('gear').onclick=()=>{const p=music.prefs();$('musicon').checked=p.on;$('musicvol').value=p.volume*100;$('unwipe').hidden=!aside();$('sound').checked=fxs.on;$('soundvol').value=fxs.volume*100;$('m-'+S.mode).checked=true;$('setd').showModal()};
+$('gear').onclick=()=>{const p=music.prefs();$('musicon').checked=p.on;$('musicvol').value=p.volume*100;$('unwipe').hidden=!aside();$('sound').checked=fxs.on;$('soundvol').value=fxs.volume*100;$('m-'+S.mode).checked=true;$('moden').textContent=MODES[S.mode].name;$('code').value=$('saved').textContent='';for(const f of document.querySelectorAll('.fold'))f.open=false;$('setd').showModal()};
 function shop(){$('shopp').textContent=`You have ${S.stars} ${S.stars===1?'star':'stars'}. Unlock a board once and replay it whenever you like. None of them can be lost.`;$('home').hidden=!special();$('home').style.display=special()?'':'none';
   $('list').innerHTML=BOARDS.map(b=>{const own=S.owned.includes(b.id),short=b.cost-S.stars,going=S.games[b.id]&&!S.games[b.id].done;
     return `<div class="bd"><div><div class="trio" style="background:${b.tint[0]}">${SETS[b.set].slice(0,5).map(i=>`<svg viewBox="0 0 100 100"><use href="#${i}"/></svg>`).join('')}</div><b>${b.name}${S.won.includes(b.id)?' (won)':''}</b><p>${b.say}</p></div>`+
@@ -589,8 +615,7 @@ const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(!document.querySel
 const start=d=>{let o=d;if(!o?.games&&!o?.g)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(o?.games)S={...S,...o};
   else if(o?.g)S.games.relaxed={...blank(),score:o.score|0,level:Math.max(1,o.level|0),lit:o.lit|0,g:o.g};   // a save from before modes and stars
-  if(!MODES[S.mode])S.mode='relaxed';if(!MODES[S.at]&&!BOARDS.some(b=>b.id===S.at))S.at=S.mode;
-  if(!(S.sky?.n>=0))S.sky={n:0,p:0};
+  known();
   show(S.at);purse();glyph();size();
   const ro=new ResizeObserver(size);ro.observe(board);addEventListener('resize',size);
   if(!calm)requestAnimationFrame(loop);

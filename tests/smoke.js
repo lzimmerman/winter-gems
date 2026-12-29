@@ -56,7 +56,7 @@ async function check(type, name, viewport) {
     const climb = (await saved()).games.climb; assert(climb.level >= 10, 'Climb goes up a level'); assert(climb.g.flat().some((x) => x[2]), 'Climb freezes gems');
     await setup('climb', [[1, 1, [6, 0, 0]], [2, 4, [6, 1, 0]], [3, 2, [-1, 0, 0]], [4, 5, [6, 0, 1]], [6, 1, [1, 0, 1]], [6, 4, [1, 0, 1]], [5, 3, [3, 0, 1]], [5, 6, [2, 0, 1]], [7, 0, [3, 0, 1]], [0, 2, [2, 1, 1]]], { level: 12 });
     await page.waitForTimeout(1000); await page.screenshot({ path: path.join(shots, name + '-climb.png') });
-    // a reshuffle for stars, retries, levels that get harder, and a clock that waits for animations
+    // a reshuffle for stars, retries and levels that get harder
     const edit = async (f) => { await page.evaluate((f) => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); eval(f); localStorage.setItem('winter-gems-1', JSON.stringify(S)); }, f); await page.reload(); await page.waitForTimeout(1200); };
     await setup('relaxed', [], { score: 50, rescues: 0 }); await edit('S.stars = 35; S.games.relaxed.stuck = 1');
     assert.match(await page.locator('#enda').innerText(), /10 stars/); await page.screenshot({ path: path.join(shots, name + '-rescue.png') }); await page.locator('#enda').click(); await page.waitForTimeout(1200);
@@ -65,19 +65,31 @@ async function check(type, name, viewport) {
     await setup('moves', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { moves: 0, tries: 1, level: 12, from: 0 }); assert.match(await page.locator('#enda').innerText(), /1 left/);
     await page.locator('#enda').click(); await page.waitForTimeout(500); g = await saved(); assert.equal(g.games.moves.tries, 0); assert.equal(g.games.moves.moves, 18, 'level 12 allows 18 moves');
     await edit('S.games.moves.moves = 0'); assert(!await page.locator('#enda').isVisible(), 'no retries left'); assert.match(await page.locator('#endp').innerText(), /used all your retries/);
-    await setup('timed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { time: 60, moves: 0 }); await swap([3, 2], [3, 3]); await page.waitForTimeout(150); const clock = (await page.locator('#level').innerText());
-    await page.waitForTimeout(350); assert.equal(await page.locator('#level').innerText(), clock, 'the clock waits'); await settled();
     await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 12, turns: 3 }); await swap([3, 2], [3, 3]); await settled(); assert.equal((await saved()).games.climb.g.flat().filter((x) => x[2]).length, 1, 'another gem freezes on the fourth move');
     // high scores, version, reset and its undo
-    await setup('timed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { score: 777, time: 90 });
+    await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { score: 777 });
     await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.best.moves = 5555; S.stars = 9; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
     await page.locator('#scoreb').click(); const list = await page.locator('#bestl').innerText(); assert.match(list, /5,555/); assert.match(list, /777/);
     await page.screenshot({ path: path.join(shots, name + '-scores.png') }); await page.locator('#best [data-x]').click();
     await page.locator('#gear').click(); assert.match(await page.locator('#ver').innerText(), /version \d+\.\d+\.\d+/); assert(!await page.locator('#unwipe').isVisible());
+    assert.equal(await page.locator('#moden').innerText(), 'Climb'); assert(!await page.locator('#modes').isVisible() && !await page.locator('#wipe').isVisible(), 'the sections start closed'); await page.locator('#progress summary').click();
     await page.locator('#wipe').click(); await page.locator('#yes').click(); await page.waitForTimeout(600);
     let now = await saved(); assert.equal(now.stars, 0); assert.deepEqual(now.best, {}); assert.equal(now.at, 'relaxed'); assert.equal(await score(), 0);
-    await page.locator('#gear').click(); await page.locator('#unwipe').click(); await page.locator('#yes').click(); await page.waitForTimeout(600);
-    now = await saved(); assert.equal(now.stars, 9); assert.equal(now.best.moves, 5555); assert.equal(now.at, 'timed'); assert.equal(await score(), 777);
+    await page.locator('#gear').click(); await page.locator('#progress summary').click(); await page.locator('#unwipe').click(); await page.locator('#yes').click(); await page.waitForTimeout(600);
+    now = await saved(); assert.equal(now.stars, 9); assert.equal(now.best.moves, 5555); assert.equal(now.at, 'climb'); assert.equal(await score(), 777);
+    // copied progress comes back whole after a reset, broken text changes nothing, and a save from the old Timed mode still opens
+    await page.evaluate(() => { window.copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.copied = t; } } }); });
+    const open = async () => { await page.locator('#gear').click(); await page.locator('#progress summary').click(); };
+    await open(); await page.locator('#copy').click(); assert.match(await page.locator('#saved').innerText(), /^Copied/); const code = await page.evaluate(() => window.copied), whole = await saved();
+    await page.screenshot({ path: path.join(shots, name + '-progress.png') });
+    await page.locator('#wipe').click(); await page.locator('#yes').click(); await page.waitForTimeout(600); assert.equal((await saved()).stars, 0);
+    await open(); await page.locator('#code').fill(code.slice(0, 200)); await page.locator('#paste').click(); assert.match(await page.locator('#saved').innerText(), /not a complete copy/); assert.equal((await saved()).stars, 0);
+    await page.locator('#code').fill('  ' + code.slice(0, 90) + '\n' + code.slice(90) + ' '); await page.locator('#paste').click(); assert.match(await page.locator('#askt').innerText(), /9 stars/); await page.locator('#yes').click(); await page.waitForTimeout(600);
+    now = await saved(); assert.equal(await score(), 777); for (const k of ['stars', 'owned', 'won', 'best', 'at', 'mode', 'sky']) assert.deepEqual(now[k], whole[k], k + ' is restored');
+    for (const k of Object.keys(whole.games)) assert.deepEqual(now.games[k].g, whole.games[k].g, k + ' has the same board');
+    await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.at = S.mode = 'timed'; S.games.timed = S.games.climb; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
+    now = await saved(); if (await page.locator('#end').isVisible()) await page.locator('#endb').click(); await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Relaxed'); await page.locator('#modef summary').click(); assert.equal(await page.locator('#modes input').count(), 4);
+    await page.screenshot({ path: path.join(shots, name + '-modes.png') }); await page.locator('#setd .main').click();
     // music: the switch and the volume are saved, the melodies are well made, and every mix of players is neither silent nor too loud
     await page.locator('#gear').click(); assert(!await page.locator('#musicon').isVisible(), 'the Sound section starts closed'); await page.screenshot({ path: path.join(shots, name + '-settings-closed.png') });
     await page.locator('#sounds summary').click(); assert(!await page.locator('#sound').isChecked() && !await page.locator('#musicon').isChecked(), 'all sound is off at first');

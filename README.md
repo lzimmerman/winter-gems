@@ -35,11 +35,11 @@ Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`,
 
 ## Saved games
 
-Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound settings are in `winter-gems-music` and `winter-gems-effects`. When changing the save format, keep old saves loading (see `start`).
+Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound settings are in `winter-gems-music` and `winter-gems-effects`. Save and restore copies the save as text (`encode`, `decode`); a new field in a game also goes in `blank`, or `decode` leaves it out. When changing the save format, keep old saves loading (see `start`).
 
 ## Home screen icon
 
-`tools/make-icons.js` (Node 24) draws the icons in `icons/` from the game's own ice gem; run it again after changing that gem. `manifest.webmanifest` names the app and its icons. On an iPhone, the home screen app has its own save, separate from Safari's.
+`tools/make-icons.js` (Node 24) draws the icons in `icons/` from the game's own ice gem; run it again after changing that gem. `manifest.webmanifest` names the app and its icons. On an iPhone, the home screen app has its own save, separate from Safari's; Save and restore in Settings moves progress between them.
 
 ## Music
 
