@@ -12,7 +12,7 @@ async function check(type, name, viewport) {
     for (const d of await page.locator('dialog[open] [data-x]').all()) if (await d.isVisible()) await d.click();
     const score = async () => Number((await page.locator('#score').innerText()).replace(/\D/g, '')), before = await score();
     // try swaps until one makes a match
-    const q = await page.locator('#board').boundingBox(), z = q.width / 7, at = (r, c) => [q.x + (c + .5) * z, q.y + (r + .5) * z];
+    const q = await page.locator('#board').boundingBox(), at = (r, c) => [q.x + (c + .5) * q.width / 7, q.y + (r + .5) * q.height / 8];
     let moved = false;
     for (let r = 0; r < 8 && !moved; r++) for (let c = 0; c < 6 && !moved; c++) {
       await page.mouse.click(...at(r, c)); await page.mouse.click(...at(r, c + 1)); await page.waitForTimeout(700); moved = (await score()) > before;
@@ -39,7 +39,7 @@ async function check(type, name, viewport) {
       const S = JSON.parse(localStorage.getItem('winter-gems-1')), g = Array.from({ length: 8 }, (_, r) => Array.from({ length: 7 }, (_, c) => [c % 3 + 3 * (r % 2), 0, 0]));
       for (const [r, c, v] of cells) g[r][c] = v;
       S.at = S.mode = at; S.sky = { n: 0, p: 0 }; S.games[at] = { ...S.games.relaxed, score: 0, level: 1, lit: 0, stuck: 0, streak: 0, ...more, g };
-      localStorage.setItem('winter-gems-1', JSON.stringify(S)); }, [at, cells, more]); await page.reload(); await page.waitForTimeout(1200); };
+      localStorage.setItem('winter-gems-1', JSON.stringify(S)); }, [at, cells, more]); await page.reload(); await page.waitForTimeout(1200); Object.assign(q, await page.locator('#board').boundingBox()); };
     const swap = async (a, b) => { await page.mouse.click(...at(...a)); await page.mouse.click(...at(...b)); };
     const settled = async () => { let old = -1, now = await score(); while (now !== old) { await page.waitForTimeout(1500); old = now; now = await score(); } await page.waitForTimeout(1500); };
     await setup('relaxed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]], [5, 1, [4, 0, 1]]]);
@@ -75,11 +75,11 @@ async function check(type, name, viewport) {
     await power('ball'); await page.waitForTimeout(100); assert.equal((await B()).embers, 30, 'choosing a target costs nothing'); assert.equal(await page.locator('#kit [aria-pressed=true]').count(), 1);
     await page.waitForTimeout(300); await page.screenshot({ path: path.join(shots, name + '-blizzard.png') });
     await power('ball'); await page.waitForTimeout(100); assert.equal(await page.locator('#kit [aria-pressed=true]').count(), 0, 'a second tap cancels');
-    await power('ball'); await page.waitForTimeout(100); await page.mouse.click(...at(6, 5)); await settled(); g = await B(); assert.equal(g.embers, 26); assert(g.lit >= 9, 'a snowball clears nine gems'); assert.equal(g.wind, 0, 'a power is not a move');
-    await setup('blizzard', pair, wide); await power('sleigh'); await page.waitForTimeout(100); await page.mouse.click(...at(6, 3)); await settled(); g = await B(); assert.equal(g.embers, 24); assert(g.lit >= 7, 'a sleigh clears a row');
-    await setup('blizzard', [...pair, [0, 0, [0, 0, 1]], [7, 6, [3, 0, 1]]], { ...wide, time: 30 }); await power('lantern'); await page.waitForTimeout(900); g = await B(); assert.equal(g.embers, 25); assert(!g.g.flat().some((x) => x[2]), 'a lantern thaws'); assert(g.time > 37 && g.time <= 40, 'and adds time');
-    await setup('blizzard', [[3, 2, [-1, 0, 0]]], wide); await power('aurora'); await page.waitForTimeout(1500); g = await B(); assert.equal(g.embers, 20); assert.equal(g.g.flat().filter((x) => x[1]).length, 5, 'an aurora makes five sparkles');
-    await setup('blizzard', pair, { ...wide, embers: 1 }); await power('sleigh'); await page.waitForTimeout(100); assert.match(await page.locator('#tip').innerText(), /needs 6 embers/); assert.equal((await B()).embers, 1);
+    await power('ball'); await page.waitForTimeout(100); await page.mouse.click(...at(6, 5)); await settled(); g = await B(); assert.equal(g.embers, 25); assert(g.lit >= 9, 'a snowball clears nine gems'); assert.equal(g.wind, 0, 'a power is not a move');
+    await setup('blizzard', pair, wide); await power('sleigh'); await page.waitForTimeout(100); await page.mouse.click(...at(6, 3)); await settled(); g = await B(); assert.equal(g.embers, 22); assert(g.lit >= 7, 'a sleigh clears a row');
+    await setup('blizzard', [...pair, [0, 0, [0, 0, 1]], [7, 6, [3, 0, 1]]], { ...wide, time: 30 }); await power('lantern'); await page.waitForTimeout(900); g = await B(); assert.equal(g.embers, 24); assert(!g.g.flat().some((x) => x[2]), 'a lantern thaws'); assert(g.time > 37 && g.time <= 40, 'and adds time');
+    await setup('blizzard', [[3, 2, [-1, 0, 0]]], wide); await power('aurora'); await page.waitForTimeout(1500); g = await B(); assert.equal(g.embers, 18); assert.equal(g.g.flat().filter((x) => x[1]).length, 5, 'an aurora makes five sparkles');
+    await setup('blizzard', pair, { ...wide, embers: 1 }); await power('sleigh'); await page.waitForTimeout(100); assert.match(await page.locator('#tip').innerText(), /needs 8 embers/); assert.equal((await B()).embers, 1);
     await setup('blizzard', pair, { ...wide, embers: 0 }); await swap([3, 2], [3, 3]); await settled(); g = await B(); assert(g.embers >= 1, 'a double sparkle earns embers'); assert.equal(g.wind, 1);
     await setup('blizzard', pair, { ...wide, level: 6, wind: 4 }); await swap([3, 2], [3, 3]); await page.waitForSelector('#board.hush .gem.lit'); await page.waitForTimeout(250); await page.screenshot({ path: path.join(shots, name + '-warning.png') });
     await page.waitForTimeout(500); assert(await page.evaluate(() => document.getElementById('level').classList.contains('held')), 'the clock is marked as stopped'); await settled();
@@ -95,9 +95,15 @@ async function check(type, name, viewport) {
     const froze = g.g.flat().filter((x) => x[2] === 1).length; assert(froze === 1 || /dodged/.test(await page.locator('#tip').innerText()), 'frost freezes only the marked gem that was not cleared'); assert(!g.g.flat().some((x) => x[2] === 2), 'no marks are left');
     await setup('blizzard', pair, { ...wide, storm: 1, srow: 7, sdir: 1 }); await swap([3, 2], [3, 3]); await settled(); g = await B(); assert.equal(g.storm, 0); assert.equal(await page.locator('#gems .gem').count(), 56, 'a gust leaves 56 gems');
     await setup('blizzard', pair, { ...wide, time: 1 }); await swap([3, 2], [3, 3]); await settled(); await page.locator('#end').waitFor({ timeout: 100000 }); assert.equal(await page.locator('#endh').innerText(), 'Out of time'); await page.screenshot({ path: path.join(shots, name + '-outoftime.png') });
-    const purse = (await B()).embers; await page.locator('#enda').click(); await page.waitForTimeout(300); g = await B(); assert.equal(g.embers, purse - 8); assert.equal(g.time, 20); assert(!await page.locator('#end').isVisible());
-    await setup('blizzard', pair, { ...wide, time: 0, rescues: 1, embers: 11 }); assert.match(await page.locator('#endp').innerText(), /11 embers, and 20 more seconds cost 12/); assert(!await page.locator('#enda').isVisible());
+    const purse = (await B()).embers; await page.locator('#enda').click(); await page.waitForTimeout(300); g = await B(); assert.equal(g.embers, purse - 10); assert.equal(g.time, 20); assert(!await page.locator('#end').isVisible());
+    await setup('blizzard', pair, { ...wide, time: 0, rescues: 1, embers: 14 }); assert.match(await page.locator('#endp').innerText(), /14 embers, and 20 more seconds cost 15/); assert(!await page.locator('#enda').isVisible());
     await page.locator('#endb').click(); await page.waitForTimeout(500); g = await B(); assert.equal(g.embers, 5); assert.equal(g.level, 1); assert.equal(g.time, 75);
+    // Blaze: a quick move fills the meter, points and lights count double, and it burns out
+    await setup('blizzard', pair, { ...wide, heat: 2 }); await swap([3, 2], [3, 3]); await settled(); g = await B(); assert(g.heat >= 3 && !g.fires, 'a quick move warms the meter');
+    await setup('blizzard', pair, { ...wide, level: 9, heat: 5 }); await swap([3, 2], [3, 3]); await page.waitForSelector('main.blaze'); await page.waitForTimeout(150); assert.equal(await page.locator('#msg').innerText(), 'Blaze!'); await page.screenshot({ path: path.join(shots, name + '-blaze.png') });
+    await settled(); g = await B(); assert.equal(g.fires, 1); assert(g.lit >= 72 || g.level > 9, 'lights count double'); assert(g.score >= 1440, 'points count double');
+    await page.waitForFunction(() => !document.querySelector('main.blaze'), null, { timeout: 30000 }); assert(await page.evaluate(() => parseFloat(document.querySelector('#heat i').style.width) < 100), 'it burns out');
+    await setup('blizzard', pair, { ...wide, blaze: 5 }); assert.equal(await page.locator('main.blaze').count(), 1, 'a Blaze is saved'); await page.locator('#gear').click(); await page.locator('#modef summary').click(); await page.locator('.pick:has(#m-relaxed)').click(); await page.waitForTimeout(400); assert.equal(await page.locator('main.blaze').count(), 0, 'other modes do not burn'); await page.locator('#setd .main').click();
     // high scores, version, reset and its undo
     await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { score: 777 });
     await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.best.moves = 5555; S.stars = 9; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);

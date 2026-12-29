@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Winter gems</title>
-<meta name="version" content="1.6.3">
+<meta name="version" content="1.7.0">
 <meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, climbing, ice-breaking and storm modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c2150">
@@ -88,8 +88,8 @@ h1{margin:0;font-size:clamp(28px,8cqw,42px);line-height:1;font-weight:700;text-s
 @keyframes say{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.06)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20px)}}
 nav{display:flex;gap:10px;padding-top:22px}
 /* Blizzard: embers and the powers they buy, between the board and the buttons */
-#kit{position:relative;display:none;gap:7px;padding-top:20px}
-main.storm{--w:min(100cqw - 48px,(100cqh - 312px)*.875,540px);padding-top:max(8px,(100cqh - var(--w)*1.143 - 304px)*.3)}.storm #kit{display:flex}.storm nav{padding-top:12px}
+#kit{position:relative;display:none;gap:7px;padding-top:27px}
+main.storm{--w:min(100cqw - 48px,(100cqh - 319px)*.875,540px);padding-top:max(8px,(100cqh - var(--w)*1.143 - 311px)*.3)}.storm #kit{display:flex}.storm nav{padding-top:12px}
 #embers{flex:0 0 50px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:14px;background:#0a1c44cc;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}#embers svg{flex:none;width:18px;height:22px}
 #kit button{flex:1;display:grid;place-content:center;min-height:50px;padding:2px 0;border:0;border-radius:14px;background:var(--snow);color:#17356b;box-shadow:0 4px 0 #9dbbe0;font-weight:700;line-height:1.1}
 #kit button span{display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px}#kit button small{font-size:12px;font-weight:600;text-align:center}#kit svg{overflow:visible}#kit button svg{width:26px;height:24px}
@@ -100,6 +100,11 @@ main.storm{--w:min(100cqw - 48px,(100cqh - 312px)*.875,540px);padding-top:max(8p
 #warn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#warn g{animation:glow .6s infinite alternate}
 #tip{position:absolute;left:0;right:0;top:1px;height:18px;line-height:18px;text-align:center;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 2px #0a1c44,0 0 5px #0a1c44,0 0 5px #0a1c44;pointer-events:none}
 .storm #level.held{color:#9fdcff;animation:none}.storm #level.held::after{content:"";flex:none;width:3px;height:9px;margin-left:-3px;border:solid;border-width:0 3px}
+#heat{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;overflow:hidden;background:#0a1c44cc}#heat i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff7a2f,#ffb52f);transition:width .25s linear}
+.blaze #heat i{background:#ffe27a}
+/* Blaze: a warm glow around the frame */
+#frame::after{content:"";position:absolute;inset:-3px;border-radius:26px;box-shadow:0 0 0 3px #ffb52f,0 0 26px 8px #ff7a2f,inset 0 0 14px 3px #ff9a3f;opacity:0;pointer-events:none;transition:opacity .3s}.blaze #frame::after{opacity:1;animation:glow .5s infinite alternate}
+.blaze #score{color:#ffe27a}
 #board.aim{box-shadow:0 0 0 4px #ffe27a,inset 0 5px 0 #0a1a3b}
 nav button{flex:1;min-height:48px;border:0;border-radius:16px;background:var(--snow);color:#17356b;font-weight:600;box-shadow:0 4px 0 #9dbbe0;white-space:nowrap;padding:0 8px}
 nav .ic{flex:0 0 52px;display:grid;place-items:center;padding:0;font-size:26px;font-weight:700}nav .ic svg{width:26px;height:26px}
@@ -174,6 +179,7 @@ dialog button{min-height:48px;border:0;border-radius:14px;background:#d3e4f6;fon
 <p>Light every bulb before the time runs out. The clock stops while gems fall, and special gems and chains add seconds.</p>
 <p id="warmth"></p>
 <div id="powers"></div>
+<p id="blazing"></p>
 <p>The storm gives a warning one move early. A gust slides the marked row sideways, and frost freezes the marked gems unless you clear them first. If no moves are left, the wind reshuffles the board for free.</p>
 <h3>Earning stars</h3>
 <div class="row"><div class="pic"><svg viewBox="0 0 24 24"><use href="#star"/></svg></div><p id="earn"></p></div>
@@ -291,8 +297,9 @@ const MODES={
 };
 // Blizzard. start: embers at first · ray, flake, link, thaw: embers for a sparkle, a snowflake, each extra step of a chain and a thawed gem
 // giftTime, linkTime: seconds for a special gem and each extra step · cap: the most seconds · more: what extra time costs, and how much dearer it gets
+// quick, slow: a move within this many seconds warms the Blaze meter, and one slower than that cools it · need: the heat for the next Blaze, by how many there have been · burn: how many seconds it lasts
 // kinds, every, frost: by level, the kinds of gem, how many moves apart the storm strikes, and how many gems it freezes (never more than ice in all)
-const BLIZZARD={start:5,ray:2,flake:3,link:1,thaw:1,giftTime:3,linkTime:2,cap:90,extra:20,more:8,dearer:4,kinds:l=>l<8?6:7,every:l=>Math.max(4,8-Math.floor(l/3)),frost:l=>2+Math.floor(l/4),ice:10};
+const BLIZZARD={start:5,ray:2,flake:3,link:1,thaw:1,giftTime:3,linkTime:2,cap:90,extra:20,more:10,dearer:5,quick:4,slow:8,need:n=>Math.min(20,6+2*n),burn:10,kinds:l=>l<8?6:7,every:l=>Math.max(4,8-Math.floor(l/3)),frost:l=>2+Math.floor(l/4),ice:10};
 // Climb: how many kinds of gem a level has, how many frozen gems it starts with, and after how many moves another one freezes
 const CLIMB={every:4,kinds:l=>l<4?5:l<10?6:7,frozen:l=>l<6?0:Math.min(8,2+Math.floor((l-6)/2))};
 // RETRIES: how many a game of Limited moves has. RESCUE: the stars for a reshuffle when no moves are left; each one in a game costs this much more
@@ -357,7 +364,7 @@ const spread=(set,hue)=>{const q=[...set];while(q.length){const i=q.pop(),r=Math
   if(x.t<0&&!x.used){x.used=1;const t=hue??rnd(kinds());G.forEach((R,y)=>R.forEach((g,z)=>g.t===t&&add(y,z)))}}return set};
 const fresh=()=>({n:0,chain:0,gifts:0,flakes:0,thaw:0});   // what one turn did
 async function clear(set,gifts,chain){
-  P.score+=set.size*10*chain;P.lit+=set.size;turn.n+=set.size;turn.chain=Math.max(turn.chain,chain);for(const i of set){const {t,z}=at(Math.floor(i/W),i%W);if(t>=0)P.got[t]++;if(z&&!gifts.has(i))turn.thaw++;if(P.ice[i])P.ice[i]--}
+  const x=P.blaze>0?2:1;P.score+=set.size*10*chain*x;P.lit+=set.size*x;turn.n+=set.size;turn.chain=Math.max(turn.chain,chain);for(const i of set){const {t,z}=at(Math.floor(i/W),i%W);if(t>=0)P.got[t]++;if(z&&!gifts.has(i))turn.thaw++;if(P.ice[i])P.ice[i]--}
   P.made+=gifts.size;turn.gifts+=gifts.size;for(const g of gifts.values())if(g==='star')turn.flakes++;
   hud();frost();chime(chain,set.size);
   for(const i of set){const r=Math.floor(i/W),c=i%W,x=at(r,c);burst(r,c,x.t);if(!gifts.has(i))x.el.classList.add('pop')}
@@ -414,24 +421,30 @@ const ICON={
   aurora:'<svg viewBox="0 0 26 24" aria-hidden="true"><rect x="0" y="1" width="26" height="22" rx="6" fill="#17356b"/><path d="M4 18C6 9 9 13 11 5V13C9 18 7 15 4 18ZM10 19C13 11 15 15 18 5V13C16 19 13 16 10 19ZM17 19C19 14 20 15 23 8V14C22 19 19 17 17 19Z" fill="#4fdc8b"/></svg>'};
 // cost: in embers · aim: what to tap first · run: what it does; [r,c] is the square that was tapped
 const POWERS={
-  ball:{name:'Snowball',cost:4,aim:'tap a gem',say:'Clears nine gems: the one you tap and those around it.',run:async([r,c])=>{const set=new Set();for(let y=r-1;y<r+2;y++)for(let x=c-1;x<c+2;x++)if(inside(y,x))set.add(id(y,x));tone(98,1.2,.1);await clear(spread(set),new Map(),1);await settle()}},
-  lantern:{name:'Lantern',cost:5,say:'Thaws frozen gems, clears frost marks and adds 10 seconds.',run:async()=>{for(const x of G.flat())if(x.z||x.m){x.z=x.m=false;face(x)}P.time=Math.min(BLIZZARD.cap,P.time+10);tone(294,2.4,.09);gain(10,0);hud();await wait(350)}},
-  sleigh:{name:'Sleigh',cost:6,aim:'tap a row',say:'Clears the whole row you tap.',run:async([r])=>{const el=document.createElement('div');el.className='gem ride';el.innerHTML=ICON.sleigh;el.style.transform=`translate(-100%,${r*100}%)`;$('gems').append(el);void el.offsetWidth;el.style.transform=`translate(${W*100}%,${r*100}%)`;
+  ball:{name:'Snowball',cost:5,aim:'tap a gem',say:'Clears nine gems: the one you tap and those around it.',run:async([r,c])=>{const set=new Set();for(let y=r-1;y<r+2;y++)for(let x=c-1;x<c+2;x++)if(inside(y,x))set.add(id(y,x));tone(98,1.2,.1);await clear(spread(set),new Map(),1);await settle()}},
+  lantern:{name:'Lantern',cost:6,say:'Thaws frozen gems, clears frost marks and adds 10 seconds.',run:async()=>{for(const x of G.flat())if(x.z||x.m){x.z=x.m=false;face(x)}P.time=Math.min(BLIZZARD.cap,P.time+10);tone(294,2.4,.09);gain(10,0);hud();await wait(350)}},
+  sleigh:{name:'Sleigh',cost:8,aim:'tap a row',say:'Clears the whole row you tap.',run:async([r])=>{const el=document.createElement('div');el.className='gem ride';el.innerHTML=ICON.sleigh;el.style.transform=`translate(-100%,${r*100}%)`;$('gems').append(el);void el.offsetWidth;el.style.transform=`translate(${W*100}%,${r*100}%)`;
     [392,523,392,523].forEach((f,i)=>tone(f,.6,.05,i*.12));beams.push([r,-1,1]);await wait(380);await clear(spread(new Set(Array.from({length:W},(_,c)=>id(r,c)))),new Map(),1);el.remove();await settle()}},
-  aurora:{name:'Aurora',cost:10,say:'Turns five gems into sparkles.',run:async()=>{const f=G.flat().filter(x=>x.t>=0&&!x.s&&!x.z);for(let k=0;k<5&&f.length;k++){const x=f.splice(rnd(f.length),1)[0];x.s=true;face(x);tone(NOTE[k+2],2.4,.07);await wait(130)}await wait(200)}}
+  aurora:{name:'Aurora',cost:12,say:'Turns five gems into sparkles.',run:async()=>{const f=G.flat().filter(x=>x.t>=0&&!x.s&&!x.z);for(let k=0;k<5&&f.length;k++){const x=f.splice(rnd(f.length),1)[0];x.s=true;face(x);tone(NOTE[k+2],2.4,.07);await wait(130)}await wait(200)}}
 };
-$('kit').innerHTML=`<div id="tip" aria-live="polite"></div><div id="embers" role="status"></div>`+Object.entries(POWERS).map(([k,o])=>`<button data-k="${k}" aria-label="${o.name}, ${o.cost} embers" aria-pressed="false"><span>${ICON[k]}${o.cost}</span><small>${o.name}</small></button>`).join('');
+$('kit').innerHTML=`<div id="tip" aria-live="polite"></div><div id="heat" role="img" aria-label="Blaze meter"><i></i></div><div id="embers" role="status"></div>`+Object.entries(POWERS).map(([k,o])=>`<button data-k="${k}" aria-label="${o.name}, ${o.cost} embers" aria-pressed="false"><span>${ICON[k]}${o.cost}</span><small>${o.name}</small></button>`).join('');
 $('powers').innerHTML=Object.entries(POWERS).map(([k,o])=>`<div class="row"><div class="pic">${ICON[k]}</div><p><b>${o.name}, ${o.cost} embers.</b> ${o.say}</p></div>`).join('');
 $('warmth').textContent=`Embers are the storm's currency. You earn ${BLIZZARD.ray} for each sparkle you make, ${BLIZZARD.flake} for a snowflake, and 1 for each extra step of a chain and each thawed gem. Unspent embers stay with you for the next level, and they can buy ${BLIZZARD.extra} more seconds when the time runs out. Spend them on powers under the board:`;
+$('blazing').textContent=`The orange bar is the Blaze meter. Quick moves and special gems fill it, and a full one lights a Blaze: for ${BLIZZARD.burn} seconds, everything you clear counts double, with powers too. Each Blaze in a game needs a little more heat than the last.`;
 let aim=null,queued=false,tipT;
 const tip=t=>{clearTimeout(tipT);$('tip').textContent=t;if(!aim)tipT=setTimeout(()=>$('tip').textContent='',2600)};   // while a power waits for its target, the line stays
-function kit(){if(!rule.storm)return;$('embers').innerHTML=FLAME+P.embers;$('embers').setAttribute('aria-label',P.embers+' embers');board.classList.toggle('aim',!!aim);
+function kit(){heat();if(!rule.storm)return;$('embers').innerHTML=FLAME+P.embers;$('embers').setAttribute('aria-label',P.embers+' embers');board.classList.toggle('aim',!!aim);
   for(const b of $('kit').querySelectorAll('button')){b.classList.toggle('poor',P.embers<POWERS[b.dataset.k].cost);b.setAttribute('aria-pressed',aim===b.dataset.k)}
   const w=$('warn');w.innerHTML=P.storm===1?`<g><rect x="0" y="${P.srow+.04}" width="7" height=".92" rx=".2" fill="#fff" opacity=".3"/>${[1,3.5,6].map(x=>`<path d="M${x-.16*P.sdir} ${P.srow+.24}l${.32*P.sdir} .26l${-.32*P.sdir} .26" fill="none" stroke="#17356b" stroke-width=".24" stroke-linecap="round" stroke-linejoin="round"/><path d="M${x-.16*P.sdir} ${P.srow+.24}l${.32*P.sdir} .26l${-.32*P.sdir} .26" fill="none" stroke="#fff" stroke-width=".13" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`:''}
 const gain=(sec,emb)=>{const g=$('gain');g.textContent=[sec?`+${sec} seconds`:'',emb?`+${emb} ${emb===1?'ember':'embers'}`:''].filter(Boolean).join(', ');g.classList.remove('on');void g.offsetWidth;if(g.textContent)g.classList.add('on')};
 // what the turn earned: only a swap earns, so that powers cannot pay for themselves
 function warm(){const B=BLIZZARD,links=Math.max(0,turn.chain-1),e=turn.flakes*B.flake+(turn.gifts-turn.flakes)*B.ray+links*B.link+turn.thaw*B.thaw,s=Math.max(0,Math.min(Math.floor(B.cap-P.time),turn.gifts*B.giftTime+links*B.linkTime));
-  P.embers+=e;P.time+=s;if(e||s)gain(s,e);hud()}
+  P.embers+=e;P.time+=s;if(P.blaze<=0&&turn.gifts)P.heat++;if(e||s)gain(s,e);hud()}
+// Blaze: quick moves and special gems fill the meter, and the move that fills it burns too
+const heat=()=>{const on=!!rule.storm&&P.blaze>0;document.querySelector('main').classList.toggle('blaze',on);$('heat').firstChild.style.width=(on?P.blaze/BLIZZARD.burn:Math.min(1,P.heat/BLIZZARD.need(P.fires)))*100+'%'};
+function stoke(){const B=BLIZZARD;if(P.blaze<=0){P.heat=Math.max(0,P.heat+(think<=B.quick?1:think>B.slow?-1:0));
+    if(P.heat>=B.need(P.fires)){P.heat=0;P.fires++;P.blaze=B.burn;say('Blaze!');loud=Date.now()+1000;tip('Double points and lights!');[196,262,330,392,523].forEach((f,i)=>tone(f,2,.09,i*.09))}}
+  think=0;heat()}
 // the storm counts moves, warns one move early, and then strikes
 async function brew(){if(P.level<2||P.storm)return;if(++P.wind<BLIZZARD.every(P.level)-1)return;
   const B=BLIZZARD,open=G.flat().filter(x=>!x.z&&!x.s&&x.t>=0),room=Math.min(B.frost(P.level),B.ice-G.flat().filter(x=>x.z).length);let lit;
@@ -460,10 +473,10 @@ function newLevel(extra=0){P.lit=extra;P.moves=rule.moves?.(P.level);P.time=rule
   if(rule.climb)freeze(CLIMB.frozen(P.level));
   P.iceN=P.ice.reduce((a,b)=>a+b,0);hud();frost()}
 const frost=()=>$('ice').innerHTML=P.ice.map((n,i)=>n?`<use href="#frost${n>1?2:''}" x="${i%W}" y="${Math.floor(i/W)}" width="1" height="1"/>`:'').join('');
-const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0,0],made:0,streak:0,turns:0,from:0,tries:RETRIES,rescues:0,embers:BLIZZARD.start,storm:0,wind:0,srow:0,sdir:1});
+const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0,0],made:0,streak:0,turns:0,from:0,tries:RETRIES,rescues:0,embers:BLIZZARD.start,storm:0,wind:0,srow:0,sdir:1,heat:0,blaze:0,fires:0});
 function begin(){P=blank();sel=cur=null;deal();newLevel();drawScene();save()}
 const fits=g=>g?.length===H&&g.every(R=>R.length===W&&R.every(([t])=>t>=-1&&t<7));
-function show(at){S.at=at;rule=special()?BOARDS.find(b=>b.id===at):MODES[at];sel=cur=aim=null;tip('');board.classList.remove('aim');$('warn').innerHTML='';document.querySelector('main').classList.toggle('storm',!!rule.storm);
+function show(at){S.at=at;rule=special()?BOARDS.find(b=>b.id===at):MODES[at];sel=cur=aim=null;think=0;tip('');board.classList.remove('aim');$('warn').innerHTML='';document.querySelector('main').classList.toggle('storm',!!rule.storm);
   const [a,,w]=rule.tint||['#1c3d75','','#112a55'];board.style.background=w;
   $('tiles').innerHTML=Array.from({length:56},(_,i)=>`<rect x="${i%7+.03}" y="${Math.floor(i/7)+.03}" width=".94" height=".94" rx=".18" fill="${a}"/>${(i%7+Math.floor(i/7))%2?'':`<rect x="${i%7+.03}" y="${Math.floor(i/7)+.03}" width=".94" height=".94" rx=".18" fill="#6fa0ff" opacity=".1"/>`}`).join('');
   const old=S.games[at];if(old&&!old.done&&fits(old.g)){P={...blank(),...old};while(P.got.length<7)P.got.push(0);if(!P.ice.length)P.ice=Array(W*H).fill(0);$('gems').innerHTML='';G=P.g.map((R,r)=>R.map(([t,s,z],c)=>make(t,s,r,c,z)));hud();frost();drawScene()}else begin();idle()}
@@ -480,12 +493,12 @@ function card(){const w=special(),n=P.score.toLocaleString('en-US');
     $('enda').textContent='Back to my game';$('endb').textContent='Play again';$('enda').onclick=()=>{$('end').close();visit(S.mode)};$('endb').onclick=async()=>{$('end').close();await free();begin()}}
   if(!$('end').open)$('end').showModal();save()}
 async function rescue(cost){busy=true;S.stars-=cost;P.rescues++;P.stuck=0;purse();try{await shuffle()}finally{busy=false;save();idle()}}
-let ticking=false;setInterval(()=>{const run=rule.time&&ticking&&!busy&&!document.hidden&&!document.querySelector('dialog[open]')&&P.time>0&&!P.stuck&&!met();$('level').classList.toggle('held',!run);if(!run)return;P.time=Math.max(0,P.time-.25);status();if(P.time<=0&&!busy)card()},250);
+let ticking=false,think=0;setInterval(()=>{const run=rule.time&&ticking&&!busy&&!document.hidden&&!document.querySelector('dialog[open]')&&P.time>0&&!P.stuck&&!met();$('level').classList.toggle('held',!run);if(!run)return;P.time=Math.max(0,P.time-.25);think+=.25;if(P.blaze>0){P.blaze=Math.max(0,P.blaze-.25);heat()}status();if(P.time<=0&&!busy)card()},250);
 async function swap(a,b){
   if(busy||!inside(...b))return;if(P.done||lost())return card();
   const ice=[at(...a),at(...b)].filter(x=>x.z);if(ice.length){pickAt(null);idle();tone(131,.6,.04);ice.forEach(wiggle);return}
   busy=true;pickAt(null);idle();turn=fresh();
-  const spend=()=>{P.turns++;if(rule.moves)P.moves--;ticking=true;hud()};
+  const spend=()=>{P.turns++;if(rule.storm)stoke();if(rule.moves)P.moves--;ticking=true;hud()};
   try{
     const x=at(...a),y=at(...b);flip(a,b);place(x,...b);place(y,...a);tone(196,.5,.03);await wait(210);
     if(x.t<0||y.t<0){spend();let set;if(x.t<0&&y.t<0){set=new Set(Array.from({length:W*H},(_,i)=>i));say('Winter magic!')}
@@ -626,10 +639,11 @@ function hud(full){$('bulbs').classList.toggle('gleam',!!full);$('score').textCo
   $('bulbs').innerHTML=(full?BC.slice(0,6).map((c,i)=>`<radialGradient id="glow${i}"><stop offset=".2" stop-color="${c}"/><stop offset=".55" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join(''):'')+`<path d="${d}" fill="none" stroke="#3f0712" stroke-width="2"/>`+Array.from({length:12},(_,i)=>{const x=15+i*30,k=i<on,Y=y(x+110);
     return`<g style="--i:${i}">`+(k?`<circle class="halo" cx="${x}" cy="${Y+8}" r="12" fill="${full?`url(#glow${i%6})`:BC[i%6]}" opacity="${full?.7:.35}"/>`:'')+`<rect x="${x-3}" y="${Y-1}" width="6" height="5" rx="1" fill="#3f0712"/><ellipse class="b" cx="${x}" cy="${Y+9}" rx="5" ry="7" fill="${k?BC[i%6]:'#5a0e1d'}"/>`+(k?`<ellipse cx="${x-1.5}" cy="${Y+6}" rx="1.4" ry="2.2" fill="#fff" opacity=".9"/>`:'')+'</g>'}).join('');
   $('bulbs').setAttribute('aria-label',`Level progress: ${on} of 12 lights`)}
-let sayT;const say=t=>{const m=$('msg');m.textContent=t;m.classList.remove('on','hold');void m.offsetWidth;m.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>m.classList.remove('on'),1300)};
+let sayT,loud=0;   // loud: until when a message may not be replaced by a lesser one
+const say=t=>{if(Date.now()<loud)return;const m=$('msg');m.textContent=t;m.classList.remove('on','hold');void m.offsetWidth;m.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>m.classList.remove('on'),1300)};
 // a message that stops play: the board is muted behind it, apart from the gems in lit, until the time is up or the player taps
 let skip=null;
-async function pause(t,ms,lit=[]){say(t);const m=$('msg');clearTimeout(sayT);m.classList.remove('on');m.classList.add('hold');board.classList.add('hush');for(const x of lit)x.el.classList.add('lit');
+async function pause(t,ms,lit=[]){loud=0;say(t);const m=$('msg');clearTimeout(sayT);m.classList.remove('on');m.classList.add('hold');board.classList.add('hush');for(const x of lit)x.el.classList.add('lit');
   await new Promise(r=>{skip=r;setTimeout(r,ms)});skip=null;m.classList.remove('hold');board.classList.remove('hush');for(const x of lit)x.el.classList.remove('lit')}
 for(const e of ['pointerdown','keydown'])document.addEventListener(e,()=>{if(skip)setTimeout(skip)},true);   // after this event, so that the tap does not also pick a gem
 
