@@ -52,7 +52,7 @@ h1{margin:0;font-size:clamp(28px,8cqw,42px);line-height:1;font-weight:700;text-s
 #bulbs .halo{transform-box:fill-box;transform-origin:center}
 #bulbs.gleam .halo{animation:halo .5s calc(var(--i)*55ms) 2 ease-in-out}
 #bulbs.gleam .b{animation:gleam .5s calc(var(--i)*55ms) 2 ease-in-out}
-@keyframes halo{50%{opacity:.95;transform:scale(1.55)}}
+@keyframes halo{50%{opacity:1;transform:scale(1.9)}}
 @keyframes gleam{50%{fill:#fffbe6}}
 #board{position:relative;width:var(--w);aspect-ratio:7/8;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:var(--well);box-shadow:0 0 0 3px #4a0a18,inset 0 5px 0 #0a1a3b}
 #tiles{position:absolute;inset:0;width:100%;height:100%}
@@ -507,8 +507,8 @@ function status(){const [d,n]=goal(),L=$('level');
 function hud(full){$('bulbs').classList.toggle('gleam',!!full);$('score').textContent=P.score.toLocaleString('en-US');status();
   const [gd,gn]=goal(),on=full?12:Math.min(12,Math.floor(gd/gn*12)),y=x=>8+7*Math.sin(((x-15)%110)/110*Math.PI);
   let d='M0 8';for(let x=5;x<=360;x+=5)d+=`L${x} ${y((x+110)).toFixed(1)}`;
-  $('bulbs').innerHTML=`<path d="${d}" fill="none" stroke="#3f0712" stroke-width="2"/>`+Array.from({length:12},(_,i)=>{const x=15+i*30,k=i<on,Y=y(x+110);
-    return`<g style="--i:${i}">`+(k?`<circle class="halo" cx="${x}" cy="${Y+8}" r="12" fill="${BC[i%6]}" opacity=".35"/>`:'')+`<rect x="${x-3}" y="${Y-1}" width="6" height="5" rx="1" fill="#3f0712"/><ellipse class="b" cx="${x}" cy="${Y+9}" rx="5" ry="7" fill="${k?BC[i%6]:'#5a0e1d'}"/>`+(k?`<ellipse cx="${x-1.5}" cy="${Y+6}" rx="1.4" ry="2.2" fill="#fff" opacity=".9"/>`:'')+'</g>'}).join('');
+  $('bulbs').innerHTML=(full?BC.slice(0,6).map((c,i)=>`<radialGradient id="glow${i}"><stop offset=".2" stop-color="${c}"/><stop offset=".55" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join(''):'')+`<path d="${d}" fill="none" stroke="#3f0712" stroke-width="2"/>`+Array.from({length:12},(_,i)=>{const x=15+i*30,k=i<on,Y=y(x+110);
+    return`<g style="--i:${i}">`+(k?`<circle class="halo" cx="${x}" cy="${Y+8}" r="12" fill="${full?`url(#glow${i%6})`:BC[i%6]}" opacity="${full?.7:.35}"/>`:'')+`<rect x="${x-3}" y="${Y-1}" width="6" height="5" rx="1" fill="#3f0712"/><ellipse class="b" cx="${x}" cy="${Y+9}" rx="5" ry="7" fill="${k?BC[i%6]:'#5a0e1d'}"/>`+(k?`<ellipse cx="${x-1.5}" cy="${Y+6}" rx="1.4" ry="2.2" fill="#fff" opacity=".9"/>`:'')+'</g>'}).join('');
   $('bulbs').setAttribute('aria-label',`Level progress: ${on} of 12 lights`)}
 const say=t=>{const m=$('msg');m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')};
 
