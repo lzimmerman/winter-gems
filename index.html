@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Winter gems</title>
-<meta name="version" content="1.6.2">
+<meta name="version" content="1.6.3">
 <meta name="claude:search" content="A relaxed match-3 gem puzzle game with a winter night theme. Swap neighboring gems to line up three or more, light a string of colored bulbs, and light up another tree in the snowy forest each level. Good moves earn stars that unlock ten special boards with ornaments, sweets, birds and other pieces, and finished levels light up the winter constellations. Falling snow, moon, cabin and pine trees behind a red snow-capped game frame. Similar to Bejeweled; relaxed, limited moves, climbing, ice-breaking and storm modes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c2150">
@@ -437,9 +437,7 @@ async function brew(){if(P.level<2||P.storm)return;if(++P.wind<BLIZZARD.every(P.
   const B=BLIZZARD,open=G.flat().filter(x=>!x.z&&!x.s&&x.t>=0),room=Math.min(B.frost(P.level),B.ice-G.flat().filter(x=>x.z).length);let lit;
   if(P.level>2&&room>0&&rnd(2)){P.storm=2;lit=[];while(lit.length<room&&open.length){const x=open.splice(rnd(open.length),1)[0];x.m=true;face(x);lit.push(x)}}
   else{P.storm=1;P.srow=rnd(H);P.sdir=rnd(2)?1:-1;lit=G[P.srow]}
-  tone(P.storm===1?110:523,1.6,.07);kit();
-  const t=P.storm===1?'A gust is coming!':'Frost is coming!';   // the first gust and the first frost of a game stop play; later ones only show their marks and a line above the powers
-  if(P.warned&P.storm)tip(t);else{P.warned|=P.storm;await pause(t,1300,lit)}}
+  tone(P.storm===1?110:523,1.6,.07);kit();await pause(P.storm===1?'A gust is coming!':'Frost is coming!',1625,lit)}
 async function strike(){if(!P.storm)return;const kind=P.storm,r=P.srow%H,d=P.sdir<0?-1:1;P.storm=P.wind=0;kit();gust=1.4;
   if(kind===2){let n=0;for(const x of G.flat())if(x.m){x.m=false;if(!x.s&&x.t>=0){x.z=true;if(move()){n++;wiggle(x)}else x.z=false}face(x)}   // never the last possible move
     if(n){tone(523,2,.06);await wait(450)}else tip('You dodged the frost!');return}
@@ -462,7 +460,7 @@ function newLevel(extra=0){P.lit=extra;P.moves=rule.moves?.(P.level);P.time=rule
   if(rule.climb)freeze(CLIMB.frozen(P.level));
   P.iceN=P.ice.reduce((a,b)=>a+b,0);hud();frost()}
 const frost=()=>$('ice').innerHTML=P.ice.map((n,i)=>n?`<use href="#frost${n>1?2:''}" x="${i%W}" y="${Math.floor(i/W)}" width="1" height="1"/>`:'').join('');
-const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0,0],made:0,streak:0,turns:0,from:0,tries:RETRIES,rescues:0,embers:BLIZZARD.start,storm:0,wind:0,srow:0,sdir:1,warned:0});
+const blank=()=>({score:0,level:1,lit:0,moves:0,time:0,ice:[],iceN:0,got:[0,0,0,0,0,0,0],made:0,streak:0,turns:0,from:0,tries:RETRIES,rescues:0,embers:BLIZZARD.start,storm:0,wind:0,srow:0,sdir:1});
 function begin(){P=blank();sel=cur=null;deal();newLevel();drawScene();save()}
 const fits=g=>g?.length===H&&g.every(R=>R.length===W&&R.every(([t])=>t>=-1&&t<7));
 function show(at){S.at=at;rule=special()?BOARDS.find(b=>b.id===at):MODES[at];sel=cur=aim=null;tip('');board.classList.remove('aim');$('warn').innerHTML='';document.querySelector('main').classList.toggle('storm',!!rule.storm);
