@@ -22,6 +22,7 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | Ornaments, sweets, birds and other pieces | `sp(...)` entries, grouped in `SETS` |
 | Game modes | `MODES` |
 | Climb's difficulty: kinds of gem and frozen gems per level | `CLIMB` |
+| Blizzard's clock, embers, storm and prices | `BLIZZARD`, `POWERS` |
 | Retries in a game, and the price of a reshuffle | `RETRIES`, `RESCUE` |
 | Special boards and their rules | `BOARDS` |
 | Star prices | `PRICES` |

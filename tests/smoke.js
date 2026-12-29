@@ -66,6 +66,28 @@ async function check(type, name, viewport) {
     await page.locator('#enda').click(); await page.waitForTimeout(500); g = await saved(); assert.equal(g.games.moves.tries, 0); assert.equal(g.games.moves.moves, 18, 'level 12 allows 18 moves');
     await edit('S.games.moves.moves = 0'); assert(!await page.locator('#enda').isVisible(), 'no retries left'); assert.match(await page.locator('#endp').innerText(), /used all your retries/);
     await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 12, turns: 3 }); await swap([3, 2], [3, 3]); await settled(); assert.equal((await saved()).games.climb.g.flat().filter((x) => x[2]).length, 1, 'another gem freezes on the fourth move');
+    // Blizzard: embers and time for good moves, powers, the storm, buying time, and a free reshuffle
+    const B = async () => (await saved()).games.blizzard, power = (k) => page.locator(`#kit [data-k=${k}]`).click(), pair = [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]];
+    const wide = { lit: 0, embers: 30, time: 60, level: 5, wind: 0, storm: 0, rescues: 0 };
+    await setup('relaxed', pair); assert(!await page.locator('#kit').isVisible(), 'only Blizzard has powers');
+    await setup('blizzard', pair, wide); assert(await page.locator('#kit').isVisible()); assert.match(await page.locator('#level').innerText(), /Level 5 . 1:00/);
+    assert(await page.evaluate(() => { const r = document.querySelector('nav').getBoundingClientRect(); return r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth; }), 'everything fits on the screen');
+    await power('ball'); await page.waitForTimeout(100); assert.equal((await B()).embers, 30, 'choosing a target costs nothing'); assert.equal(await page.locator('#kit [aria-pressed=true]').count(), 1);
+    await page.waitForTimeout(300); await page.screenshot({ path: path.join(shots, name + '-blizzard.png') });
+    await power('ball'); await page.waitForTimeout(100); assert.equal(await page.locator('#kit [aria-pressed=true]').count(), 0, 'a second tap cancels');
+    await power('ball'); await page.waitForTimeout(100); await page.mouse.click(...at(6, 5)); await settled(); g = await B(); assert.equal(g.embers, 26); assert(g.lit >= 9, 'a snowball clears nine gems'); assert.equal(g.wind, 0, 'a power is not a move');
+    await setup('blizzard', pair, wide); await power('sleigh'); await page.waitForTimeout(100); await page.mouse.click(...at(6, 3)); await settled(); g = await B(); assert.equal(g.embers, 24); assert(g.lit >= 7, 'a sleigh clears a row');
+    await setup('blizzard', [...pair, [0, 0, [0, 0, 1]], [7, 6, [3, 0, 1]]], { ...wide, time: 30 }); await power('lantern'); await page.waitForTimeout(900); g = await B(); assert.equal(g.embers, 25); assert(!g.g.flat().some((x) => x[2]), 'a lantern thaws'); assert(g.time > 37 && g.time <= 40, 'and adds time');
+    await setup('blizzard', [[3, 2, [-1, 0, 0]]], wide); await power('aurora'); await page.waitForTimeout(1500); g = await B(); assert.equal(g.embers, 20); assert.equal(g.g.flat().filter((x) => x[1]).length, 5, 'an aurora makes five sparkles');
+    await setup('blizzard', pair, { ...wide, embers: 1 }); await power('sleigh'); await page.waitForTimeout(100); assert.match(await page.locator('#msg').innerText(), /needs 6 embers/); assert.equal((await B()).embers, 1);
+    await setup('blizzard', pair, { ...wide, embers: 0 }); await swap([3, 2], [3, 3]); await settled(); g = await B(); assert(g.embers >= 1, 'a double sparkle earns embers'); assert.equal(g.wind, 1);
+    await setup('blizzard', pair, { ...wide, level: 6, wind: 4 }); await swap([3, 2], [3, 3]); await settled(); assert((await B()).storm > 0, 'a warning comes first'); assert.equal(await page.locator('#warn g').count(), 1); await page.screenshot({ path: path.join(shots, name + '-warning.png') });
+    await setup('blizzard', pair, { ...wide, storm: 2 }); await swap([3, 2], [3, 3]); await settled(); g = await B(); assert.equal(g.storm, 0); assert(g.g.flat().some((x) => x[2]), 'frost freezes gems');
+    await setup('blizzard', pair, { ...wide, storm: 1, srow: 7, sdir: 1 }); await swap([3, 2], [3, 3]); await settled(); g = await B(); assert.equal(g.storm, 0); assert.equal(await page.locator('#gems .gem').count(), 56, 'a gust leaves 56 gems');
+    await setup('blizzard', pair, { ...wide, time: 1 }); await swap([3, 2], [3, 3]); await settled(); await page.waitForTimeout(9000); assert.equal(await page.locator('#endh').innerText(), 'Out of time'); await page.screenshot({ path: path.join(shots, name + '-outoftime.png') });
+    const purse = (await B()).embers; await page.locator('#enda').click(); await page.waitForTimeout(300); g = await B(); assert.equal(g.embers, purse - 8); assert.equal(g.time, 20); assert(!await page.locator('#end').isVisible());
+    await setup('blizzard', pair, { ...wide, time: 0, rescues: 1, embers: 11 }); assert.match(await page.locator('#endp').innerText(), /11 embers, and 20 more seconds cost 12/); assert(!await page.locator('#enda').isVisible());
+    await page.locator('#endb').click(); await page.waitForTimeout(500); g = await B(); assert.equal(g.embers, 5); assert.equal(g.level, 1); assert.equal(g.time, 75);
     // high scores, version, reset and its undo
     await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { score: 777 });
     await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.best.moves = 5555; S.stars = 9; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
@@ -88,7 +110,8 @@ async function check(type, name, viewport) {
     now = await saved(); assert.equal(await score(), 777); for (const k of ['stars', 'owned', 'won', 'best', 'at', 'mode', 'sky']) assert.deepEqual(now[k], whole[k], k + ' is restored');
     for (const k of Object.keys(whole.games)) assert.deepEqual(now.games[k].g, whole.games[k].g, k + ' has the same board');
     await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.at = S.mode = 'timed'; S.games.timed = S.games.climb; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
-    now = await saved(); if (await page.locator('#end').isVisible()) await page.locator('#endb').click(); await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Relaxed'); await page.locator('#modef summary').click(); assert.equal(await page.locator('#modes input').count(), 4);
+    now = await saved(); if (await page.locator('#end').isVisible()) await page.locator('#endb').click(); await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Relaxed'); await page.locator('#modef summary').click(); assert.equal(await page.locator('#modes input').count(), 5);
+    assert(await page.evaluate(() => { const d = document.getElementById('setd').getBoundingClientRect(), m = document.querySelector('.pick:has(#m-blizzard)').getBoundingClientRect(); return m.bottom <= d.bottom && m.top >= d.top; }), 'every mode is in view when the section opens');
     await page.screenshot({ path: path.join(shots, name + '-modes.png') }); await page.locator('#setd .main').click();
     // music: the switch and the volume are saved, the melodies are well made, and every mix of players is neither silent nor too loud
     await page.locator('#gear').click(); assert(!await page.locator('#musicon').isVisible(), 'the Sound section starts closed'); await page.screenshot({ path: path.join(shots, name + '-settings-closed.png') });
