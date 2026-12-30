@@ -2,6 +2,8 @@
 
 A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, the music is in `music.js`, and its recordings are in `samples.js`: no build step and no dependencies. The Fredoka font is in `fonts/`, under the SIL Open Font License (`fonts/OFL.txt`), so the page makes no outside requests.
 
+**Play it:** https://lzimmerman.github.io/winter-gems/
+
 ## Run it
 
 Open `index.html` in a browser, or serve the folder:
@@ -61,6 +63,10 @@ the copy of Playwright in the parent workspace.
 
 ## Publishing
 
+The repository is public, and GitHub Pages serves the `main` branch at the address above. Every push to `main` therefore updates the
+public game, so run the test first.
+
+There is also a private copy, which has its own saved games.
 `./publish.sh` runs the test and copies the game to a private Cloudflare Worker, behind Cloudflare Access. It refuses to
 publish if the site does not ask for the Access login, or if the version has not gone up. The version is in the `version` meta tag
 at the top of `index.html`. The site's address is in `.site`, which is not in git. A player gets a new version by reloading the page.

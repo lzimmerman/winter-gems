@@ -9,6 +9,9 @@ test and publish.
   Reduce Motion on, a longer and smaller Blaze, and fewer embers. 1.10.0 adds Gentle Blizzard, better hints, clearer frost
   and snow marks, screen reader text, scenery for levels 10 to 16, more thick ice, the font in `fonts/`, and snow at 30
   frames a second. 1.10.0 is committed, pushed and published to the private site (2026-12-30).
+- **Public since 2026-12-30:** the repository is public, and GitHub Pages serves `main` at
+  https://lzimmerman.github.io/winter-gems/. A push to `main` updates that copy. The private site is separate, and
+  `./publish.sh` still updates only that one.
 - **Half done:** nothing.
 - **Tests:** `node tests/smoke.js` passed at desktop and phone sizes during the 1.10.0 publish.
 - **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a
