@@ -5,14 +5,17 @@ test and publish.
 
 ## Pick up here
 
-- **Done:** 1.8.0 adds snowdrifts and the Eye of the storm, which completes the original plan for Blizzard mode. It is
-  committed, pushed and published to the private site (2026-12-29).
+- **Done:** 1.9.0 adds a pause button to Blizzard, remembered swipes, fewest moves on special boards, hints that show with
+  Reduce Motion on, a longer and smaller Blaze, and fewer embers. 1.10.0 adds Gentle Blizzard, better hints, clearer frost
+  and snow marks, screen reader text, scenery for levels 10 to 16, more thick ice, the font in `fonts/`, and snow at 30
+  frames a second. Both are committed on `main`. They are not pushed or published (2026-12-30); the site has 1.8.0.
 - **Half done:** nothing.
-- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes during the 1.8.0 publish. A bot that follows the
-  game's hints played five 8-minute Blizzard games without errors and was still playing at levels 14 to 18.
-- **Not tested:** the sound (Claude cannot hear it), the home screen app, and Save and restore on a real iPhone.
-- **Waiting for the user:** a playtest of 1.8.0. The questions are under "Open questions".
-- **Next step:** adjust Blizzard (`BLIZZARD` and `POWERS` in `index.html`) from the user's playtest notes on 1.8.0.
+- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.10.0. After that run, only the button widths for
+  screens under 350 pixels and the documents changed.
+- **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a
+  real iPhone.
+- **Waiting for the user:** a decision to publish, and a playtest. The questions are under "Open questions".
+- **Next step:** publish 1.10.0 when the user agrees, and then adjust Blizzard from the user's playtest notes.
 
 ## Decisions
 
@@ -30,15 +33,23 @@ test and publish.
 - **Sound effects and music are off by default**, and the music has no hurdy-gurdy, both at the user's request.
 - **Special boards still reshuffle** when no moves are left, because the player buys them with stars.
 
+- **Embers and Blaze changed in 1.9.0** because the user had too many embers and found Blaze too fast. Chains pay embers only
+  from their third step, the Eye pays the normal amount, and a Blaze is 15 seconds at 1.5 times instead of 10 at double.
+- **A remembered swipe takes 1 second from Blizzard's clock** (`SWIPE`), because the clock stops while gems move and a fast
+  player would otherwise use no time. A message that pauses play forgets the swipe, so that a warning is seen first.
+- **After a pause or a dialog, the clock waits for the next move.** This allows free thinking time, which is accepted.
+- **Gentle Blizzard is a separate mode**, so that its high scores do not mix with Blizzard's.
+
 ## Open questions
 
-- Does the player still have too many embers? If so, make them normal in the Eye (`eyeEmbers`).
-- Are snowdrifts easy to tell from frozen gems at phone size, and is the Eye the right length without a clock?
-- Is the Blaze meter easy to notice, and is ten seconds long enough?
-- Should Break the ice continue to get harder after about level 5? Thicker ice was suggested; the user has not decided.
+- Are embers now scarce enough to be a choice, and is Blaze long enough? See `linkFrom`, `burn` and `boost`.
+- Is the Eye the right length without a clock, now that it pays normal embers?
+- Is Break the ice too slow when all its ice is thick, from level 15 (`ICE`)?
 
 ## Notes for the next session
 
+- **Simulations of 1.9.0:** embers fell from 1.1 to 0.66 a move, and typical games ended one or two levels sooner than in
+  1.8.0 with the same bot.
 - **Difficulty in simulations of 1.8.0:** a player who takes 4 seconds a move typically reaches level 9 to 11, one who
   takes 5.5 seconds reaches level 8, and one who takes 2.5 seconds reaches 23 to 30. The user reached about level 8 in
   1.6.0. The simulators were scratch files and are not in this repo.

@@ -7,7 +7,7 @@ async function check(type, name, viewport) {
   try {
     const page = await (await b.newContext({ viewport, reducedMotion: 'reduce' })).newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.route(/fonts\.g/, (r) => r.abort());   // the game must also work without the web font
+    await page.route(/fonts\.g/, (r) => r.abort());   // nothing may need Google Fonts
     await page.goto('file://' + path.join(__dirname, '..', 'index.html')); await page.waitForTimeout(1500);
     for (const d of await page.locator('dialog[open] [data-x]').all()) if (await d.isVisible()) await d.click();
     const score = async () => Number((await page.locator('#score').innerText()).replace(/\D/g, '')), before = await score();
@@ -106,7 +106,7 @@ async function check(type, name, viewport) {
     await power('lantern'); await page.waitForTimeout(900); g = await B(); assert(!g.g.flat().some((x) => x[0] === -2), 'a lantern melts drifts');
     await setup('blizzard', [...pair, [6, 5, [-2, 0, 0]]], wide); await power('sleigh'); await page.waitForTimeout(100); await page.mouse.click(...at(7, 0)); await settled(); assert(!(await B()).g.flat().some((x) => x[0] === -2), 'clearing beside a drift digs it out');
     // the eye of the storm: no clock, no storm, and a Blaze that waits
-    await setup('blizzard', [...pair, [7, 6, [2, 0, 1]], [7, 0, [-2, 0, 0]]], { ...wide, level: 4, lit: 89, wind: 6, blaze: 5 }); await swap([3, 2], [3, 3]); await settled(); await page.waitForTimeout(3500); g = await B();
+    await setup('blizzard', [...pair, [7, 6, [2, 0, 1]], [7, 0, [-2, 0, 0]]], { ...wide, level: 4, lit: 50, wind: 6, blaze: 5 }); await swap([3, 2], [3, 3]); await settled(); await page.waitForTimeout(3500); g = await B();
     assert.equal(g.level, 5); assert.match(await page.locator('#level').innerText(), /calm/); assert(!g.g.flat().some((x) => x[2] || x[0] === -2), 'the ice and snow melt'); assert.equal(await page.locator('main.eye').count(), 1); assert.equal(await page.locator('main.blaze').count(), 0);
     await page.screenshot({ path: path.join(shots, name + '-eye.png') });
     await setup('blizzard', four, { ...wide, level: 5, wind: 6, embers: 0, blaze: 5 }); await swap([0, 2], [1, 2]); await settled(); g = await B(); assert(g.level > 5 || g.storm === 0 && g.time === 60 && g.blaze === 5 && g.embers >= 2, 'the storm, the clock and the Blaze wait');
@@ -124,6 +124,15 @@ async function check(type, name, viewport) {
     await page.locator('#help').click(); await page.locator('#helpd [data-x]').click(); await page.waitForTimeout(1500); assert.equal(await time(), stopped, 'the clock waits after a dialog');
     // with Reduce Motion, a hint has an outline
     await page.locator('#hint').click(); assert(await page.evaluate(() => { const e = document.querySelector('.gem.hint'); return e && getComputedStyle(e, '::after').boxShadow !== 'none'; }), 'a hint can be seen without motion');
+    // the hint prefers four in a row, the arrow keys name the gem, and Escape cancels
+    const hinted = () => page.evaluate(() => { document.getElementById('hint').click(); return document.getElementById('told').textContent; }), told = () => page.locator('#told').innerText();
+    await setup('relaxed', [...four, [7, 4, [2, 0, 0]], [7, 6, [2, 0, 0]]]); for (let i = 0; i < 5; i++) assert.match(await hinted(), /row 1, column 3 with .*row 2, column 3/);
+    await setup('relaxed', [...four, [3, 3, [4, 1, 1]]]); await page.locator('#board').focus(); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowDown'); assert.equal(await told(), 'violet diamond, sparkling, frozen, row 4, column 4');
+    await page.keyboard.press('Enter'); assert.match(await told(), /^Picked/); await page.keyboard.press('Escape'); assert.equal(await page.locator('.gem.sel').count(), 0, 'Escape cancels');
+    // Gentle Blizzard has more time, thick ice becomes more common, and the later scenery is drawn
+    await setup('gentle', pair, { ...wide, score: 50, time: 0, embers: 0 }); await page.locator('#endb').click(); await page.waitForTimeout(500); assert.equal((await saved()).games.gentle.time, 94);
+    await setup('ice', pair, { level: 14, ice: Array.from({ length: 56 }, (_, i) => i === 21 ? 1 : 0), iceN: 1, lit: 0 }); await swap([3, 2], [3, 3]); await settled(); await page.waitForTimeout(3000); g = (await saved()).games.ice; assert.equal(g.level, 15); assert.equal(g.iceN, 80, 'all the ice is thick at level 15');
+    await setup('relaxed', pair, { level: 16 }); assert(await page.evaluate(() => document.fonts.check('600 16px Fredoka') && [...document.fonts].some((f) => f.status === 'loaded')), 'the font comes with the game'); await page.screenshot({ path: path.join(shots, name + '-scenery.png') });
     // a swipe made while gems move is made when they stop
     const swipe = async (a, b) => { await page.mouse.move(...at(...a)); await page.mouse.down(); await page.mouse.move(...at(...b), { steps: 3 }); await page.mouse.up(); };
     await setup('relaxed', [...four, [6, 5, [1, 0, 0]], [7, 4, [2, 0, 0]], [7, 6, [2, 0, 0]], [6, 6, [4, 0, 0]]], { turns: 0 }); await swipe([0, 2], [1, 2]); await swipe([6, 5], [7, 5]); await settled(); assert.equal((await saved()).games.relaxed.turns, 1, 'a remembered swipe that makes no match costs nothing');
@@ -154,7 +163,7 @@ async function check(type, name, viewport) {
     now = await saved(); assert.equal(await score(), 777); for (const k of ['stars', 'owned', 'won', 'best', 'at', 'mode', 'sky']) assert.deepEqual(now[k], whole[k], k + ' is restored');
     for (const k of Object.keys(whole.games)) assert.deepEqual(now.games[k].g, whole.games[k].g, k + ' has the same board');
     await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.at = S.mode = 'timed'; S.games.timed = S.games.climb; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
-    now = await saved(); if (await page.locator('#end').isVisible()) await page.locator('#endb').click(); await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Relaxed'); await page.locator('#modef summary').click(); assert.equal(await page.locator('#modes input').count(), 5);
+    now = await saved(); if (await page.locator('#end').isVisible()) await page.locator('#endb').click(); await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Relaxed'); await page.locator('#modef summary').click(); assert.equal(await page.locator('#modes input').count(), 6);
     assert(await page.evaluate(() => { const d = document.getElementById('setd').getBoundingClientRect(), m = document.querySelector('.pick:has(#m-blizzard)').getBoundingClientRect(); return m.bottom <= d.bottom && m.top >= d.top; }), 'every mode is in view when the section opens');
     await page.screenshot({ path: path.join(shots, name + '-modes.png') }); await page.locator('#setd .main').click();
     // music: the switch and the volume are saved, the melodies are well made, and every mix of players is neither silent nor too loud

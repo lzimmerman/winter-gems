@@ -1,6 +1,6 @@
 # Winter gems
 
-A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, the music is in `music.js`, and its recordings are in `samples.js`: no build step and no dependencies. The only outside request is the Fredoka font from Google Fonts, which falls back to a system font offline.
+A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, the music is in `music.js`, and its recordings are in `samples.js`: no build step and no dependencies. The Fredoka font is in `fonts/`, under the SIL Open Font License (`fonts/OFL.txt`), so the page makes no outside requests.
 
 ## Run it
 
@@ -23,6 +23,10 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | Game modes | `MODES` |
 | Climb's difficulty: kinds of gem and frozen gems per level | `CLIMB` |
 | Blizzard's clock, embers, storm and prices | `BLIZZARD`, `POWERS` |
+| How much slower Gentle Blizzard is | `ease` in `MODES` |
+| Break the ice's difficulty: icy gems and the share of thick ice per level | `ICE` |
+| Which move a hint prefers | `worth` |
+| What a screen reader calls each piece | `NAMES` |
 | Retries in a game, and the price of a reshuffle | `RETRIES`, `RESCUE` |
 | Special boards and their rules | `BOARDS` |
 | Star prices | `PRICES` |
@@ -30,13 +34,13 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | Constellations and levels needed | `CON` (`need` is the number of levels) |
 | Bell sound | `BELL`, `NOTE`, `tone`, `chime`, `fanfare` |
 | Music: scales, instruments, rhythms and melodies | `MODES`, `PLAYERS`, `BARS` and `compose` in `music.js` |
-| Background scenery | `drawScene`, `tree` |
+| Background scenery, and what later levels add to it | `drawScene`, `tree` |
 
 Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`, `gift`, `big` and `up` add twists.
 
 ## Saved games
 
-Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound settings are in `winter-gems-music` and `winter-gems-effects`. Save and restore copies the save as text (`encode`, `decode`); a new field in a game also goes in `blank`, or `decode` leaves it out. When changing the save format, keep old saves loading (see `start`).
+Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound settings are in `winter-gems-music` and `winter-gems-effects`. Save and restore copies the save as text (`encode`, `decode`); a new field in a game also goes in `blank`, or `decode` leaves it out. In `best`, a mode has its high score and a special board has its fewest moves. When changing the save format, keep old saves loading (see `start`).
 
 ## Home screen icon
 
