@@ -8,14 +8,13 @@ test and publish.
 - **Done:** 1.9.0 adds a pause button to Blizzard, remembered swipes, fewest moves on special boards, hints that show with
   Reduce Motion on, a longer and smaller Blaze, and fewer embers. 1.10.0 adds Gentle Blizzard, better hints, clearer frost
   and snow marks, screen reader text, scenery for levels 10 to 16, more thick ice, the font in `fonts/`, and snow at 30
-  frames a second. Both are committed on `main`. They are not pushed or published (2026-12-30); the site has 1.8.0.
+  frames a second. 1.10.0 is committed, pushed and published to the private site (2026-12-30).
 - **Half done:** nothing.
-- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.10.0. After that run, only the button widths for
-  screens under 350 pixels and the documents changed.
+- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes during the 1.10.0 publish.
 - **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a
   real iPhone.
-- **Waiting for the user:** a decision to publish, and a playtest. The questions are under "Open questions".
-- **Next step:** publish 1.10.0 when the user agrees, and then adjust Blizzard from the user's playtest notes.
+- **Waiting for the user:** a playtest of 1.10.0. The questions are under "Open questions".
+- **Next step:** adjust Blizzard (`BLIZZARD` and `POWERS` in `index.html`) from the user's playtest notes on 1.10.0.
 
 ## Decisions
 
