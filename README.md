@@ -1,6 +1,6 @@
 # Winter gems
 
-A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, the music is in `music.js`, and its recordings are in `samples.js`: no build step and no dependencies. The Fredoka font is in `fonts/`, under the SIL Open Font License (`fonts/OFL.txt`), so the page makes no outside requests.
+A relaxed match-3 game with a snowy night scene, made with plain HTML, CSS and JavaScript. The game is in `index.html`, with no build step and no dependencies. The Fredoka font is in `fonts/`, under the SIL Open Font License (`fonts/OFL.txt`), so the page makes no outside requests.
 
 **Play it:** https://lzimmerman.github.io/winter-gems/
 
@@ -26,6 +26,8 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | Climb's difficulty: kinds of gem and frozen gems per level | `CLIMB` |
 | Blizzard's clock, embers, storm and prices | `BLIZZARD`, `POWERS` |
 | How much slower Gentle Blizzard is | `ease` in `MODES` |
+| What Fierce Blizzard adds to the storm | `FIERCE` |
+| The three strengths of Blizzard in Settings | `GALES`; `S.gale` is the one chosen last |
 | Break the ice's difficulty: icy gems and the share of thick ice per level | `ICE` |
 | Which move a hint prefers | `worth` |
 | What a screen reader calls each piece | `NAMES` |
@@ -35,26 +37,21 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | How stars are earned | `EARN` |
 | Constellations and levels needed | `CON` (`need` is the number of levels) |
 | Bell sound | `BELL`, `NOTE`, `tone`, `chime`, `fanfare` |
-| Music: scales, instruments, rhythms and melodies | `MODES`, `PLAYERS`, `BARS` and `compose` in `music.js` |
 | Background scenery, and what later levels add to it | `drawScene`, `tree` |
 
 Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`, `gift`, `big` and `up` add twists.
 
 ## Saved games
 
-Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound settings are in `winter-gems-music` and `winter-gems-effects`. Save and restore copies the save as text (`encode`, `decode`); a new field in a game also goes in `blank`, or `decode` leaves it out. In `best`, a mode has its high score and a special board has its fewest moves. When changing the save format, keep old saves loading (see `start`).
+Progress is kept in the browser's `localStorage` under `winter-gems-1`. Each browser and address has its own save, so this copy starts fresh and doesn't share progress with the claude.ai version. A reset puts the old progress in `winter-gems-1-old`, and the sound setting is in `winter-gems-effects`. Save and restore copies the save as text (`encode`, `decode`); a new field in a game also goes in `blank`, or `decode` leaves it out. In `best`, a mode has its high score and a special board has its fewest moves. When changing the save format, keep old saves loading (see `start`).
 
 ## Home screen icon
 
 `tools/make-icons.js` (Node 24) draws the icons in `icons/` from the game's own ice gem; run it again after changing that gem. `manifest.webmanifest` names the app and its icons. On an iPhone, the home screen app has its own save, separate from Safari's; Save and restore in Settings moves progress between them.
 
-## Music
+## Sound
 
-The page composes the music itself. Music and sound effects are off until the player turns them on in Settings, under Sound.
-
-The melodies take their form from French and English hymns of the 12th to 15th centuries, and none of them is a real hymn. `compose` writes a new one each time: a phrase with an open ending, the same phrase with a closed one, and usually an answer that starts higher. Each melody is in a medieval mode over a drone, for psaltery, cello or both, and the next one changes both the mode and the players.
-
-The psaltery is from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) and the cello section is from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), both released under CC0 1.0 (public domain). `tools/prep-samples.js` makes `samples.js` from them. The page loads that file only when music is on, and plays strings modelled in the page if it cannot load.
+The page makes its bell sounds itself (`tone`, `chime`). They are off until the player turns them on in Settings, under Sound.
 
 ## Test
 

@@ -12,11 +12,13 @@ test and publish.
 - **Public since 2026-12-30:** the repository is public, and GitHub Pages serves `main` at
   https://lzimmerman.github.io/winter-gems/. A push to `main` updates that copy. The private site is separate, and
   `./publish.sh` still updates only that one.
+- **1.11.0 is committed but not pushed or published:** Blizzard is one mode with three strengths (Gentle, Classic and
+  Fierce), and the music and its recordings are gone, at the user's request. The sound effects remain.
 - **Half done:** nothing.
-- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes during the 1.10.0 publish.
+- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.11.0.
 - **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a
   real iPhone.
-- **Waiting for the user:** a playtest of 1.10.0. The questions are under "Open questions".
+- **Waiting for the user:** a playtest of Fierce and of 1.10.0. The questions are under "Open questions".
 - **Next step:** adjust Blizzard (`BLIZZARD` and `POWERS` in `index.html`) from the user's playtest notes on 1.10.0.
 
 ## Decisions
@@ -32,7 +34,10 @@ test and publish.
   except 1 for each snowdrift, so that they cannot pay for themselves.
 - **Each Blaze in a game needs more heat than the last.** Without that, fast players had almost endless games in the
   simulations.
-- **Sound effects and music are off by default**, and the music has no hurdy-gurdy, both at the user's request.
+- **Sound effects are off by default, and there is no music**, both at the user's request. The last version with music is 1.10.0.
+- **Fierce adds to the storm and removes nothing.** More ice also gives more embers, which made the first version easier than
+  Classic in simulations. Ice therefore speeds up the clock (`cold`), and the string of lights is longer (`string`). A
+  simulated player at 5.5 seconds a move then reached level 8, against 9 to 11 in Classic.
 - **Special boards still reshuffle** when no moves are left, because the player buys them with stars.
 
 - **Embers and Blaze changed in 1.9.0** because the user had too many embers and found Blaze too fast. Chains pay embers only

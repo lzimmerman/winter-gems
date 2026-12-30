@@ -131,6 +131,19 @@ async function check(type, name, viewport) {
     await page.keyboard.press('Enter'); assert.match(await told(), /^Picked/); await page.keyboard.press('Escape'); assert.equal(await page.locator('.gem.sel').count(), 0, 'Escape cancels');
     // Gentle Blizzard has more time, thick ice becomes more common, and the later scenery is drawn
     await setup('gentle', pair, { ...wide, score: 50, time: 0, embers: 0 }); await page.locator('#endb').click(); await page.waitForTimeout(500); assert.equal((await saved()).games.gentle.time, 94);
+    // Fierce Blizzard: two gusts cross, snow spreads from a drift, ice speeds up the clock, and nothing is taken away
+    const F = async () => (await saved()).games.fierce;
+    await setup('fierce', pair, { ...wide, score: 50, time: 0, embers: 0 }); await page.locator('#endb').click(); await page.waitForTimeout(500); g = await F(); assert.equal(g.time, 75); assert.equal(g.embers, 5, 'Fierce starts with the same time and embers');
+    await setup('fierce', pair, { ...wide, storm: 1, srow: 6, sdir: 1 }); assert.equal(await page.locator('#warn g').count(), 2, 'two rows are marked'); await page.screenshot({ path: path.join(shots, name + '-fierce.png') });
+    await swap([3, 2], [3, 3]); await settled(); assert.equal((await F()).storm, 0); assert.equal(await page.locator('#gems .gem').count(), 56, 'two gusts leave 56 gems');
+    let near = 0; for (let k = 0; k < 6 && !near; k++) { await setup('fierce', [...pair, [7, 6, [-2, 0, 0]]], { ...wide, level: 7, wind: 2 }); await swap([3, 2], [3, 3]); await settled(); g = await F(); if (g.storm === 3) { near = 1; const M = g.g.flatMap((R, r) => R.flatMap((x, c) => x[2] === 2 ? [[r, c]] : [])), D = g.g.flatMap((R, r) => R.flatMap((x, c) => x[0] === -2 ? [[r, c]] : [])); assert(!D.length || M.some(([r, c]) => D.some(([a, b]) => Math.abs(a - r) + Math.abs(b - c) === 1)), 'snow spreads beside a drift'); } }
+    const run = async (more) => { await setup('fierce', [...pair, ...more], { ...wide, level: 7, time: 60 }); await swap([3, 2], [3, 3]); await settled(); const a = await page.locator('#level').innerText(); await page.waitForTimeout(6000); const b = await page.locator('#level').innerText(), s = (x) => { const [, m, t] = x.match(/(\d):(\d\d)/); return m * 60 + +t; }; return s(a) - s(b); };
+    const warmRun = await run([]), coldRun = await run([[7, 0, [-2, 0, 0]], [7, 1, [-2, 0, 0]], [7, 5, [-2, 0, 0]], [7, 6, [-2, 0, 0]], [0, 0, [-2, 0, 0]], [0, 6, [-2, 0, 0]]]); assert(coldRun > warmRun, `ice speeds up the clock: ${warmRun} and ${coldRun}`);
+    // the strengths are one choice in Settings, and the last one is remembered
+    await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Fierce Blizzard'); await page.locator('#modef summary').click(); assert(await page.locator('#m-blizzard').isChecked() && await page.locator('#g-fierce').isChecked());
+    await page.locator('#setd').evaluate((d) => { d.scrollTop = 0; }); await page.screenshot({ path: path.join(shots, name + '-strength.png') }); assert(await page.evaluate(() => [...document.querySelectorAll('#gales span')].every((e) => e.scrollWidth <= e.clientWidth + 1)), 'the strengths fit'); assert(await page.evaluate(() => { const d = document.getElementById('setd').getBoundingClientRect(), m = document.getElementById('gales').getBoundingClientRect(); return innerHeight < 700 || m.bottom <= d.bottom; }), 'the strengths are in view when the section opens');
+    await page.locator('.pick:has(#m-relaxed)').click(); await page.waitForTimeout(400); assert.equal((await saved()).mode, 'relaxed'); await page.locator('.pick:has(#m-blizzard)').click(); await page.waitForTimeout(400); assert.equal((await saved()).mode, 'fierce', 'the last strength is remembered');
+    await page.locator('#gales label:has(#g-gentle)').click(); await page.waitForTimeout(400); assert.equal((await saved()).mode, 'gentle'); assert.match(await page.locator('#s-blizzard').innerText(), /25% more time/); await page.locator('#setd .main').click();
     await setup('ice', pair, { level: 14, ice: Array.from({ length: 56 }, (_, i) => i === 21 ? 1 : 0), iceN: 1, lit: 0 }); await swap([3, 2], [3, 3]); await settled(); await page.waitForTimeout(3000); g = (await saved()).games.ice; assert.equal(g.level, 15); assert.equal(g.iceN, 80, 'all the ice is thick at level 15');
     await setup('relaxed', pair, { level: 16 }); assert(await page.evaluate(() => document.fonts.check('600 16px Fredoka') && [...document.fonts].some((f) => f.status === 'loaded')), 'the font comes with the game'); await page.screenshot({ path: path.join(shots, name + '-scenery.png') });
     // a swipe made while gems move is made when they stop
@@ -163,28 +176,15 @@ async function check(type, name, viewport) {
     now = await saved(); assert.equal(await score(), 777); for (const k of ['stars', 'owned', 'won', 'best', 'at', 'mode', 'sky']) assert.deepEqual(now[k], whole[k], k + ' is restored');
     for (const k of Object.keys(whole.games)) assert.deepEqual(now.games[k].g, whole.games[k].g, k + ' has the same board');
     await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('winter-gems-1')); S.at = S.mode = 'timed'; S.games.timed = S.games.climb; localStorage.setItem('winter-gems-1', JSON.stringify(S)); }); await page.reload(); await page.waitForTimeout(1200);
-    now = await saved(); if (await page.locator('#end').isVisible()) await page.locator('#endb').click(); await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Relaxed'); await page.locator('#modef summary').click(); assert.equal(await page.locator('#modes input').count(), 6);
+    now = await saved(); if (await page.locator('#end').isVisible()) await page.locator('#endb').click(); await page.locator('#gear').click(); assert.equal(await page.locator('#moden').innerText(), 'Relaxed'); await page.locator('#modef summary').click(); assert.equal(await page.locator('#modes input').count(), 8);
     assert(await page.evaluate(() => { const d = document.getElementById('setd').getBoundingClientRect(), m = document.querySelector('.pick:has(#m-blizzard)').getBoundingClientRect(); return m.bottom <= d.bottom && m.top >= d.top; }), 'every mode is in view when the section opens');
     await page.screenshot({ path: path.join(shots, name + '-modes.png') }); await page.locator('#setd .main').click();
-    // music: the switch and the volume are saved, the melodies are well made, and every mix of players is neither silent nor too loud
-    await page.locator('#gear').click(); assert(!await page.locator('#musicon').isVisible(), 'the Sound section starts closed'); await page.screenshot({ path: path.join(shots, name + '-settings-closed.png') });
-    await page.locator('#sounds summary').click(); assert(!await page.locator('#sound').isChecked() && !await page.locator('#musicon').isChecked(), 'all sound is off at first');
+    // sound effects: off at first, and the switch and the volume are saved
+    await page.locator('#gear').click(); assert(!await page.locator('#sound').isVisible(), 'the Sound section starts closed'); await page.screenshot({ path: path.join(shots, name + '-settings-closed.png') });
+    await page.locator('#sounds summary').click(); assert(!await page.locator('#sound').isChecked(), 'sound is off at first');
     await page.locator('#sound').click(); await page.locator('#soundvol').fill('30');
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('winter-gems-effects'))), { on: true, volume: .3 });
-    assert.deepEqual(await page.evaluate(() => winterMusic.ready()), { psaltery: 11, cello: 9 }, 'the recordings load');
-    await page.locator('#musicon').click(); await page.locator('#musicvol').fill('40'); await page.waitForTimeout(1500);
-    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('winter-gems-music'))), { on: true, volume: .4 });
-    await page.locator('#setd').evaluate((d) => { d.scrollTop = 0; }); await page.screenshot({ path: path.join(shots, name + '-settings.png') });
-    await page.locator('#setd').evaluate((d) => { d.scrollTop = 9999; }); await page.screenshot({ path: path.join(shots, name + '-settings2.png') }); await page.locator('#musicon').click();
-    const tunes = await page.evaluate(() => winterMusic.MODES.flatMap((m, k) => Array.from({ length: 200 }, () => ({ k, home: m.top, notes: winterMusic.compose(m) }))));
-    for (const { home, notes } of tunes) {
-      const beats = notes.reduce((n, x) => n + x[1], 0); assert.equal(beats % 15, 0, 'whole phrases of five bars'); assert.equal(notes.at(-1)[0], home, 'it closes on the home note');
-      assert(notes.every((x) => x[0] >= home - 7 && x[0] <= home + 16), 'the notes are in range'); assert(notes.every((x, i) => !i || x[3] || Math.abs(x[0] - notes[i - 1][0]) <= 12), 'no wild leaps');
-    }
-    assert(new Set(tunes.map((t) => t.k + JSON.stringify(t.notes))).size > 990, 'the melodies differ');
-    const loud = await page.evaluate(async () => { const out = []; for (let w = 0; w < winterMusic.PLAYERS.length; w++) {
-      const d = (await winterMusic.render(w % 5, w, 10)).getChannelData(0); let peak = 0, sum = 0; for (const x of d) { peak = Math.max(peak, Math.abs(x)); sum += x * x; } out.push([winterMusic.MODES[w % 5].n, winterMusic.PLAYERS[w].join('+'), +peak.toFixed(2), +Math.sqrt(sum / d.length).toFixed(3)]); } return out; });
-    for (const x of loud) { console.log('  ' + x.join('  ')); assert(x[2] < .98 && x[3] > .008, x.join(' ') + ' is silent or too loud'); }
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('winter-gems-effects'))), { on: true, volume: .3 }); assert(!/music/i.test(await page.locator('#setd').innerText()), 'there is no music');
+    await page.screenshot({ path: path.join(shots, name + '-settings.png') });
     assert.deepEqual(errors, []); console.log(name + ': passed');
   } finally { await b.close(); }
 }
