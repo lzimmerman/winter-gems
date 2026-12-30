@@ -12,14 +12,14 @@ test and publish.
 - **Public since 2026-12-30:** the repository is public, and GitHub Pages serves `main` at
   https://lzimmerman.github.io/winter-gems/. A push to `main` updates that copy. The private site is separate, and
   `./publish.sh` still updates only that one.
-- **1.11.0 is committed but not pushed or published:** Blizzard is one mode with three strengths (Gentle, Classic and
+- **1.11.0 is pushed, and published to both sites (2026-12-30):** Blizzard is one mode with three strengths (Gentle, Classic and
   Fierce), and the music and its recordings are gone, at the user's request. The sound effects remain.
 - **Half done:** nothing.
 - **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.11.0.
 - **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a
   real iPhone.
-- **Waiting for the user:** a playtest of Fierce and of 1.10.0. The questions are under "Open questions".
-- **Next step:** adjust Blizzard (`BLIZZARD` and `POWERS` in `index.html`) from the user's playtest notes on 1.10.0.
+- **Waiting for the user:** a playtest of 1.11.0, Fierce above all. The questions are under "Open questions".
+- **Next step:** adjust Blizzard (`BLIZZARD` and `POWERS` in `index.html`) from the user's playtest notes on 1.11.0.
 
 ## Decisions
 
