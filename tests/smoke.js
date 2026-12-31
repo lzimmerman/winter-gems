@@ -50,6 +50,21 @@ async function check(type, name, viewport) {
     await setup('relaxed', [[3, 2, [-1, 0, 0]], [3, 3, [3, 0, 1]], [0, 0, [0, 0, 1]]]); await swap([3, 2], [3, 3]); await page.waitForTimeout(800);
     assert.equal(await score(), 0, 'a frozen gem cannot be swapped');
     await setup('relaxed', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 1]]]); assert(await page.locator('#end').isVisible(), 'a frozen gem is not a move');
+    // figures: one swap that does more than finish a line. The base board has kinds 0 to 5 in a pattern without moves, and kind 6 is only in the figure
+    const six = [6, 0, 0], figure = async (cells, a, b, say, most, least, file, at = 'relaxed') => {
+      await setup(at, cells); await swap(a, b); await page.waitForFunction((t) => document.getElementById('told').textContent === t, say, { timeout: 4000 }); await page.waitForTimeout(60);
+      const marks = await page.locator('.gem.mark').count(); assert(marks >= least && marks <= most, `${say} marks ${marks} more gems`); if (file) await page.screenshot({ path: path.join(shots, `${name}-${file}.png`) }); await settled(); return score(); };
+    // a cross with a different gem in the middle: the arm above moves in, and the stem and the empty arm are cleared too
+    assert(await figure([[2, 3, six], [3, 2, six], [3, 4, six], [4, 3, six]], [2, 3], [3, 3], 'Crossroads!', 2, 2, 'crossroads') >= 50, 'the whole cross is cleared');
+    // the same line of three without a stem is an ordinary match
+    await setup('relaxed', [[2, 3, six], [3, 2, six], [3, 4, six]]); await page.evaluate(() => { document.getElementById('told').textContent = ''; }); await swap([2, 3], [3, 3]); await page.waitForTimeout(250); assert.equal(await page.locator('.gem.mark').count(), 0, 'a line of three marks nothing'); await settled(); assert(await score() >= 30);
+    // a corner of three by three, a T and a cross: the square around them is cleared, and a sparkle is left
+    assert(await figure([[2, 1, six], [3, 1, six], [4, 2, six], [4, 3, six], [5, 1, six]], [5, 1], [4, 1], 'Corner!', 4, 4, 'corner') >= 90, 'the square is cleared'); assert((await saved()).games.relaxed.streak >= 1, 'a corner makes a sparkle');
+    assert(await figure([[3, 1, six], [3, 3, six], [4, 2, six], [5, 2, six], [2, 2, six]], [2, 2], [3, 2], 'T shape!', 4, 4) >= 90);
+    // both gems finish a line: three falling stars, which choose the frozen gems first
+    { const ice = [[7, 0, [3, 0, 1]], [7, 6, [3, 0, 1]], [0, 6, [0, 0, 1]]]; assert(await figure([[3, 0, six], [3, 1, six], [3, 3, six], [3, 2, [5, 0, 0]], [2, 3, [5, 0, 0]], [4, 3, [5, 0, 0]], ...ice], [3, 2], [3, 3], 'Double match!', 3, 3, 'double') >= 90, 'two lines and three stars'); assert((await saved()).games.relaxed.g.flat().every((x) => x[2] !== 1), 'the stars chose the frozen gems'); }
+    // two snowflakes clear the board, and the new one has sparkles
+    await setup('relaxed', [[3, 2, [-1, 0, 0]], [3, 3, [-1, 0, 0]]]); await swap([3, 2], [3, 3]); await settled(); assert(await score() >= 1120, 'two snowflakes clear the board'); assert((await saved()).games.relaxed.g.flat().filter((x) => x[1]).length >= 3, 'three sparkles are left');
     await setup('climb', [[3, 2, [5, 1, 0]], [3, 3, [3, 1, 0]]], { level: 9, lit: 139 }); await swap([3, 2], [3, 3]);
     await page.waitForSelector('#bulbs.gleam .halo >> nth=11'); await page.waitForTimeout(450); if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${page.viewportSize().width}.png` });
     await settled(); assert.equal(await page.locator('#bulbs.gleam').count(), 0, 'the lights reset after they gleam');

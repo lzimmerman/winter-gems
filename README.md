@@ -32,6 +32,8 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | Which move a hint prefers | `worth` |
 | What a screen reader calls each piece | `NAMES` |
 | Retries in a game, and the price of a reshuffle | `RETRIES`, `RESCUE` |
+| Corners, crossroads and double matches | `figure`, `flourish`, `STARS` |
+| The sparkles that two snowflakes leave | `GIFTS` |
 | Special boards and their rules | `BOARDS` |
 | Star prices | `PRICES` |
 | How stars are earned | `EARN` |

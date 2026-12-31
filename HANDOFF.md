@@ -14,8 +14,16 @@ test and publish.
   the private Cloudflare site and its `publish.sh` were removed on 2026-12-31, at the user's request.
 - **1.11.0 is pushed and public (2026-12-30):** Blizzard is one mode with three strengths (Gentle, Classic and
   Fierce), and the music and its recordings are gone, at the user's request. The sound effects remain.
+- **1.12.0 (2026-12-31), from a tester's two notes; committed, not pushed:**
+  - Each snowflake or sparkle combination has its own effect. In a Sparkle storm, the gems turn into sparkles one after another.
+    Two snowflakes send out rings, and leave three sparkles on the new board.
+  - `figure` recognizes one swap that does more than finish a line. A corner, T or cross also clears the three-by-three square
+    around it. Crossroads (a cross with a different gem in the middle) clears the whole cross, where only three gems went
+    before. A double match sends three falling stars, which choose ice, frozen gems and snow first.
+  - In 500 simulated moves of each kind, a random player cleared 8% more gems a move than in 1.11.0, and one who followed every
+    hint cleared 12% more. A tenth of the second player's moves were double matches. Blizzard was not simulated.
 - **Half done:** nothing.
-- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.11.0.
+- **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.12.0.
 - **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a
   real iPhone.
 - **Waiting for the user:** a playtest of 1.11.0, Fierce above all. The questions are under "Open questions".
