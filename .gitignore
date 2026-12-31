@@ -1,7 +1,6 @@
 site/
 .site
 .wrangler/
-.published
 node_modules/
 tests/shots/
 .DS_Store

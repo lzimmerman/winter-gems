@@ -8,11 +8,11 @@ test and publish.
 - **Done:** 1.9.0 adds a pause button to Blizzard, remembered swipes, fewest moves on special boards, hints that show with
   Reduce Motion on, a longer and smaller Blaze, and fewer embers. 1.10.0 adds Gentle Blizzard, better hints, clearer frost
   and snow marks, screen reader text, scenery for levels 10 to 16, more thick ice, the font in `fonts/`, and snow at 30
-  frames a second. 1.10.0 is committed, pushed and published to the private site (2026-12-30).
+  frames a second. 1.10.0 was pushed on 2026-12-30.
 - **Public since 2026-12-30:** the repository is public, and GitHub Pages serves `main` at
-  https://lzimmerman.github.io/winter-gems/. A push to `main` updates that copy. The private site is separate, and
-  `./publish.sh` still updates only that one.
-- **1.11.0 is pushed, and published to both sites (2026-12-30):** Blizzard is one mode with three strengths (Gentle, Classic and
+  https://lzimmerman.github.io/winter-gems/. A push to `main` updates it. This is the only copy:
+  the private Cloudflare site and its `publish.sh` were removed on 2026-12-31, at the user's request.
+- **1.11.0 is pushed and public (2026-12-30):** Blizzard is one mode with three strengths (Gentle, Classic and
   Fierce), and the music and its recordings are gone, at the user's request. The sound effects remain.
 - **Half done:** nothing.
 - **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.11.0.

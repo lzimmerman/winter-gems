@@ -1,9 +1,0 @@
-// The private Cloudflare Worker that serves the game (static files only, behind Cloudflare Access).
-// Deploy with ./publish.sh, never with wrangler directly: the script checks for Access first.
-{
-  "name": "winter-gems",
-  "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site" },
-  "workers_dev": true,
-  "preview_urls": false
-}

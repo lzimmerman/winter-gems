@@ -63,7 +63,4 @@ the copy of Playwright in the parent workspace.
 The repository is public, and GitHub Pages serves the `main` branch at the address above. Every push to `main` therefore updates the
 public game, so run the test first.
 
-There is also a private copy, which has its own saved games.
-`./publish.sh` runs the test and copies the game to a private Cloudflare Worker, behind Cloudflare Access. It refuses to
-publish if the site does not ask for the Access login, or if the version has not gone up. The version is in the `version` meta tag
-at the top of `index.html`. The site's address is in `.site`, which is not in git. A player gets a new version by reloading the page.
+The version is in the `version` meta tag at the top of `index.html`. A player gets a new version by reloading the page.
