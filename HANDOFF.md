@@ -14,7 +14,7 @@ test and publish.
   the private Cloudflare site and its `publish.sh` were removed on 2026-12-31, at the user's request.
 - **1.11.0 is pushed and public (2026-12-30):** Blizzard is one mode with three strengths (Gentle, Classic and
   Fierce), and the music and its recordings are gone, at the user's request. The sound effects remain.
-- **1.12.0 (2026-12-31), from a tester's two notes; committed, not pushed:**
+- **1.12.0 (2026-12-31), from a tester's two notes; pushed and public:**
   - Each snowflake or sparkle combination has its own effect. In a Sparkle storm, the gems turn into sparkles one after another.
     Two snowflakes send out rings, and leave three sparkles on the new board. One kind
     of gem (`turn.gone`) flies off first and is missing until the next move, but never one that the board still has to collect.
@@ -31,8 +31,8 @@ test and publish.
 - **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.12.0.
 - **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a
   real iPhone.
-- **Waiting for the user:** a playtest of 1.11.0, Fierce above all. The questions are under "Open questions".
-- **Next step:** adjust Blizzard (`BLIZZARD` and `POWERS` in `index.html`) from the user's playtest notes on 1.11.0.
+- **Waiting for the user:** a playtest of 1.12.0, Fierce above all. The questions are under "Open questions".
+- **Next step:** adjust Blizzard (`BLIZZARD` and `POWERS` in `index.html`) from the user's playtest notes on 1.12.0.
 
 ## Decisions
 
