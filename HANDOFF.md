@@ -16,12 +16,17 @@ test and publish.
   Fierce), and the music and its recordings are gone, at the user's request. The sound effects remain.
 - **1.12.0 (2026-12-31), from a tester's two notes; committed, not pushed:**
   - Each snowflake or sparkle combination has its own effect. In a Sparkle storm, the gems turn into sparkles one after another.
-    Two snowflakes send out rings, and leave three sparkles on the new board.
+    Two snowflakes send out rings, and leave three sparkles on the new board. One kind
+    of gem (`turn.gone`) flies off first and is missing until the next move, but never one that the board still has to collect.
   - `figure` recognizes one swap that does more than finish a line. A corner, T or cross also clears the three-by-three square
     around it. Crossroads (a cross with a different gem in the middle) clears the whole cross, where only three gems went
-    before. A double match sends three falling stars, which choose ice, frozen gems and snow first.
+    before. Twin lines (ABA over BAB, at the user's request) take two more gems each. Any other double match sends three falling
+    stars, which choose ice, frozen gems and snow first.
   - In 500 simulated moves of each kind, a random player cleared 8% more gems a move than in 1.11.0, and one who followed every
     hint cleared 12% more. A tenth of the second player's moves were double matches. Blizzard was not simulated.
+  - When the player has enough stars for one more special board, a small card appears the first time (`S.told`), and the star
+    glitters for five seconds after that.
+  - A new special board, Woodpile (20 stars, id `wood`): woodchucks, log slices, birch logs, firs and turnips.
 - **Half done:** nothing.
 - **Tests:** `node tests/smoke.js` passed at desktop and phone sizes on 1.12.0.
 - **Not tested:** the sound (Claude cannot hear it), a real screen reader, the home screen app, and Save and restore on a

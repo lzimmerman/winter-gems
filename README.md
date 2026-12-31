@@ -33,13 +33,16 @@ The script in `index.html` is divided by `/* ---------- Section ---------- */` c
 | What a screen reader calls each piece | `NAMES` |
 | Retries in a game, and the price of a reshuffle | `RETRIES`, `RESCUE` |
 | Corners, crossroads and double matches | `figure`, `flourish`, `STARS` |
-| The sparkles that two snowflakes leave | `GIFTS` |
+| The sparkles that two snowflakes leave, and the kind of gem that they send away | `GIFTS`, `banish` |
 | Special boards and their rules | `BOARDS` |
 | Star prices | `PRICES` |
+| The card and the glitter when a board can be opened | `afford`, `offer` |
 | How stars are earned | `EARN` |
 | Constellations and levels needed | `CON` (`need` is the number of levels) |
 | Bell sound | `BELL`, `NOTE`, `tone`, `chime`, `fanfare` |
 | Background scenery, and what later levels add to it | `drawScene`, `tree` |
+
+The first ten boards take their ids and costs from their order, so add a new board at the end with its own `id` and `cost`; the list is sorted by cost.
 
 Special board rules: `clear`, `collect`, `make` or `ice` sets the goal. `kinds`, `gift`, `big` and `up` add twists.
 
